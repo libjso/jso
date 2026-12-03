@@ -178,6 +178,39 @@ static void test_jso_schema_validation_error_type_any(void **state)
 	check(schema, "\"a\"", "String length 1 is lower than minimum length 2");
 }
 
+/* A test for array items in composed schemas. */
+static void test_jso_schema_validation_array_composition(void **state)
+{
+	(void) state; /* unused */
+
+#define JSO_TEST_INT_ITEMS "{\"type\":\"array\",\"items\":{\"type\":\"integer\"}}"
+#define JSO_TEST_STR_ITEMS "{\"type\":\"array\",\"items\":{\"type\":\"string\"}}"
+	const char *ref = JSO_TEST_SCHEMA(
+			"\"definitions\":{\"i\":" JSO_TEST_INT_ITEMS "},\"$ref\":\"#/definitions/i\"");
+	const char *any_of = JSO_TEST_SCHEMA("\"anyOf\":[" JSO_TEST_INT_ITEMS "]");
+	const char *one_of
+			= JSO_TEST_SCHEMA("\"oneOf\":[" JSO_TEST_INT_ITEMS "," JSO_TEST_STR_ITEMS "]");
+	const char *not = JSO_TEST_SCHEMA("\"not\":" JSO_TEST_INT_ITEMS);
+	const char *cond = JSO_TEST_SCHEMA("\"if\":" JSO_TEST_INT_ITEMS ",\"else\":{\"maxItems\":1}");
+
+	check(ref, "[1]", NULL);
+	check(ref, "[\"x\"]", "Invalid validation type, expected int or double but received string");
+	check(JSO_TEST_SCHEMA(
+				  "\"definitions\":{\"i\":" JSO_TEST_INT_ITEMS "},\"$ref\":\"#/definitions/i\","
+				  "\"type\":\"array\",\"items\":{\"type\":\"string\"},\"maxItems\":0"),
+			"[1]", NULL);
+	check(any_of, "[1]", NULL);
+	check(any_of, "[\"x\"]", "No anyOf subschema was valid");
+	check(one_of, "[\"x\"]", NULL);
+	check(one_of, "[null]", "No oneOf subschema was valid");
+	check(one_of, "[]", "More than one oneOf subschema was valid");
+	check(not, "[\"x\"]", NULL);
+	check(not, "[1]", "Negated valid validation");
+	check(cond, "[1,2]", NULL);
+	check(cond, "[\"x\",\"y\"]",
+			"Array number of items is 2 which is greater than max number of items 1");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -187,6 +220,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_syntax),
 		cmocka_unit_test(test_jso_schema_validation_error_conditional),
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
+		cmocka_unit_test(test_jso_schema_validation_array_composition),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

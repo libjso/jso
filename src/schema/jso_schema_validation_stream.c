@@ -159,10 +159,12 @@ JSO_API jso_rc jso_schema_validation_stream_array_start(jso_schema_validation_st
 					pos, JSO_SCHEMA_VALUE_TYPE_P(value), JSO_SCHEMA_VALUE_TYPE_ARRAY);
 		}
 	}
-	// Now the reverse iteration is done to propagate result
+	// Now the reverse iteration is done to propagate type failures. A valid result is not known
+	// until all items are validated.
 	jso_schema_validation_stack_layer_reverse_iterator_start(stack, &iterator);
 	while ((pos = jso_schema_validation_stack_layer_reverse_iterator_next(stack, &iterator))) {
-		if (jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
+		if (pos->validation_result != JSO_SCHEMA_VALIDATION_VALID
+				&& jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
 			return JSO_FAILURE;
 		}
 	}
