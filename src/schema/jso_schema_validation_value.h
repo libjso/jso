@@ -46,6 +46,12 @@ static jso_bool inline jso_schema_value_is_type_of(
 			|| JSO_SCHEMA_VALUE_TYPE_P(value) == JSO_SCHEMA_VALUE_TYPE_MIXED;
 }
 
+/* Boolean schema applies to any type and its result is set when the value ends. */
+static inline jso_bool jso_schema_value_is_boolean(jso_schema_value *value)
+{
+	return JSO_SCHEMA_VALUE_TYPE_P(value) == JSO_SCHEMA_VALUE_TYPE_OBJECT_BOOLEAN;
+}
+
 /* Keywords next to $ref are ignored before draft 2019-09. */
 static inline jso_bool jso_schema_value_is_ref_only(jso_schema *schema, jso_schema_value *value)
 {

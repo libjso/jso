@@ -114,11 +114,6 @@ schema	multipleOf.json	multipleOf very small number	4e-8 is multiple of 1e-8
 schema	multipleOf.json	multipleOf when float division = inf	invalid, but naive implementations may raise an overflow error
 schema	multipleOf.json	small multiple of large integer	any integer is a multiple of 1e-8
 nostream	pattern.json	pattern validation	ignores floats
-crash	patternProperties.json	patternProperties with boolean schemas	empty object is valid
-crash	patternProperties.json	patternProperties with boolean schemas	object with a property matching both true and false is invalid
-crash	patternProperties.json	patternProperties with boolean schemas	object with both properties is invalid
-crash	patternProperties.json	patternProperties with boolean schemas	object with property matching schema false is invalid
-crash	patternProperties.json	patternProperties with boolean schemas	object with property matching schema true is valid
 wrong	propertyNames.json	propertyNames with boolean schema false	object with any properties is invalid
 wrong	propertyNames.json	propertyNames with const	object with any other property is invalid
 wrong	propertyNames.json	propertyNames with enum	object with any other property is invalid

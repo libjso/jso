@@ -200,11 +200,6 @@ schema	pattern.json	pattern with Unicode property escape requires unicode mode	N
 schema	patternProperties.json	patternProperties with Unicode property escape	Non-letter property name does not match pattern
 schema	patternProperties.json	patternProperties with Unicode property escape	Unicode letter property name matches
 schema	patternProperties.json	patternProperties with Unicode property escape	Unicode letter property name matches but value type is incorrect
-crash	patternProperties.json	patternProperties with boolean schemas	empty object is valid
-crash	patternProperties.json	patternProperties with boolean schemas	object with a property matching both true and false is invalid
-crash	patternProperties.json	patternProperties with boolean schemas	object with both properties is invalid
-crash	patternProperties.json	patternProperties with boolean schemas	object with property matching schema false is invalid
-crash	patternProperties.json	patternProperties with boolean schemas	object with property matching schema true is valid
 wrong	propertyNames.json	propertyNames with boolean schema false	object with any properties is invalid
 wrong	propertyNames.json	propertyNames with const	object with any other property is invalid
 wrong	propertyNames.json	propertyNames with enum	object with any other property is invalid
@@ -257,7 +252,7 @@ schema	unevaluatedItems.json	unevaluatedItems with $dynamicRef (2020-12)	with un
 wrong	unevaluatedItems.json	unevaluatedItems with $ref (prefixItems)	with unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with anyOf (prefixItems)	when one schema matches and has unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with anyOf (prefixItems)	when two schemas match and has unevaluated items
-wrong	unevaluatedItems.json	unevaluatedItems with boolean schemas	with no unevaluated items
+wrong	unevaluatedItems.json	unevaluatedItems with boolean schemas	with unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with if/then/else (prefixItems)	when if doesn't match and it has unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with if/then/else (prefixItems)	when if matches and it has unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with minContains = 0	empty array is valid
@@ -275,27 +270,7 @@ wrong	unevaluatedProperties.json	cousin unevaluatedProperties, true and false, t
 wrong	unevaluatedProperties.json	cousin unevaluatedProperties, true and false, true with properties	with no nested unevaluated properties
 wrong	unevaluatedProperties.json	dependentSchemas with unevaluatedProperties	unevaluatedProperties doesn't consider dependentSchemas
 wrong	unevaluatedProperties.json	dependentSchemas with unevaluatedProperties	unevaluatedProperties doesn't see bar when foo2 is absent
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	Empty is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	a + b is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	a + c is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	a + d is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	a is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	all + a is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	all + foo is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	all is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	b + c is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	b + d is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	b is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	c + d is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	c is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	d is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + a is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + b is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + c is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + d is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + foo is invalid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + foox is valid
-crash	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx is valid
+wrong	unevaluatedProperties.json	dynamic evaluation inside nested refs	xx + foo is invalid
 wrong	unevaluatedProperties.json	in-place applicator siblings, allOf has unevaluated	base case: both properties present
 wrong	unevaluatedProperties.json	in-place applicator siblings, allOf has unevaluated	in place applicator siblings, foo is missing
 wrong	unevaluatedProperties.json	in-place applicator siblings, anyOf has unevaluated	base case: both properties present

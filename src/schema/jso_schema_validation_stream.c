@@ -154,6 +154,9 @@ JSO_API jso_rc jso_schema_validation_stream_array_start(jso_schema_validation_st
 	jso_schema_validation_stack_layer_iterator_start(stack, &iterator);
 	while ((pos = jso_schema_validation_stack_layer_iterator_next(stack, &iterator))) {
 		jso_schema_value *value = pos->current_value;
+		if (jso_schema_value_is_boolean(value)) {
+			continue;
+		}
 		if (jso_schema_value_is_type_of(value, JSO_SCHEMA_VALUE_TYPE_ARRAY)
 				|| jso_schema_value_is_ref_only(schema, value)) {
 			if (jso_schema_validation_composition_check(stack, pos) == JSO_FAILURE) {

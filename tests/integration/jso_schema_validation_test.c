@@ -253,6 +253,22 @@ static void test_jso_schema_validation_ref_siblings(void **state)
 			"{\"a\":1}", NULL);
 }
 
+/* A test for boolean schemas of pattern properties. */
+static void test_jso_schema_validation_pattern_properties_boolean(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema = JSO_TEST_SCHEMA("\"patternProperties\":{\"^a\":true,\"^b\":false}");
+
+	check(schema, "{\"a\":1,\"c\":1}", NULL);
+	check(schema, "{\"a\":[1],\"a1\":{\"b\":1}}", NULL);
+	check(schema, "{\"b\":1}", "Schema value is always invalid");
+	check(schema, "{\"b\":[]}", "Schema value is always invalid");
+	check(schema, "{\"b\":{}}", "Schema value is always invalid");
+	check(JSO_TEST_SCHEMA("\"items\":true"), "[[1],{\"a\":[]}]", NULL);
+	check(JSO_TEST_SCHEMA("\"items\":false"), "[[]]", "Schema value is always invalid");
+}
+
 /* A test for a reference in a typed subschema. */
 static void test_jso_schema_validation_ref_base_uri(void **state)
 {
@@ -348,6 +364,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
 		cmocka_unit_test(test_jso_schema_validation_array_composition),
 		cmocka_unit_test(test_jso_schema_validation_ref_siblings),
+		cmocka_unit_test(test_jso_schema_validation_pattern_properties_boolean),
 		cmocka_unit_test(test_jso_schema_validation_ref_base_uri),
 		cmocka_unit_test(test_jso_schema_validation_ref_base_uri_host),
 		cmocka_unit_test(test_jso_schema_validation_base_uri_shared),
