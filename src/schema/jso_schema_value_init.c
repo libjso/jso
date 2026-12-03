@@ -30,6 +30,16 @@
 
 #include "../jso.h"
 
+/* Get the base URI of the root value that the value belongs to. */
+static jso_schema_uri *jso_schema_value_root_base_uri(jso_schema_value *value)
+{
+	jso_schema_value_common *data;
+	while ((data = JSO_SCHEMA_VALUE_DATA_COMMON_P(value)) != NULL && data->parent != NULL) {
+		value = data->parent;
+	}
+	return &value->base_uri;
+}
+
 jso_schema_value *jso_schema_value_init(jso_schema *schema, jso_value *data,
 		jso_schema_value *parent, const char *type_name, size_t value_size,
 		jso_schema_value_type value_type, jso_bool init_keywords)
@@ -50,7 +60,15 @@ jso_schema_value *jso_schema_value_init(jso_schema *schema, jso_value *data,
 	JSO_SCHEMA_VALUE_DATA_COMMON_P(value) = value_data;
 	JSO_SCHEMA_VALUE_TYPE_P(value) = value_type;
 
-	if (init_keywords) {
+	if (!init_keywords) {
+		// typed subschema has the base URI of the parent
+		if (parent != NULL
+				&& jso_schema_uri_inherit(schema, &value->base_uri, &parent->base_uri)
+						== JSO_FAILURE) {
+			jso_schema_value_free(value);
+			return NULL;
+		}
+	} else {
 		// set default keyword
 		JSO_SCHEMA_KW_SET_ANY_EX(schema, data, default, value, value_data, default_value);
 
@@ -88,7 +106,9 @@ jso_schema_value *jso_schema_value_init(jso_schema *schema, jso_value *data,
 				jso_schema_value_free(value);
 				return NULL;
 			}
-			if (jso_schema_reference_resolve(ref, &value->base_uri, NULL, &schema->doc)
+			// JSON pointers are resolved in the document so only the root resource is supported
+			if (jso_schema_reference_resolve(
+						ref, jso_schema_value_root_base_uri(value), NULL, &schema->doc)
 					== JSO_FAILURE) {
 				jso_schema_reference_free(ref);
 				jso_schema_value_free(value);

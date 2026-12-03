@@ -92,11 +92,22 @@ static void test_jso_schema_uri_set_absolute(void **state)
 	check("http://h/a?q#x", "?r", "http://h/a?r");
 }
 
+/* A test for setting of URI if the parent does not have any. */
+static void test_jso_schema_uri_set_no_parent_uri(void **state)
+{
+	(void) state; /* unused */
+
+	check(NULL, "b.json", "b.json");
+	check(NULL, "/b", "/b");
+	check(NULL, "#x", "#x");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test(test_jso_schema_uri_set_relative),
 		cmocka_unit_test(test_jso_schema_uri_set_absolute),
+		cmocka_unit_test(test_jso_schema_uri_set_no_parent_uri),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

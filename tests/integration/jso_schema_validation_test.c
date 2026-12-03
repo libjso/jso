@@ -253,6 +253,34 @@ static void test_jso_schema_validation_ref_siblings(void **state)
 			"{\"a\":1}", NULL);
 }
 
+/* A test for a reference in a typed subschema. */
+static void test_jso_schema_validation_ref_base_uri(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema = JSO_TEST_SCHEMA(
+			"\"$id\":\"http://h/a\",\"definitions\":{\"i\":{\"type\":\"integer\"}},"
+			"\"properties\":{\"x\":{\"$ref\":\"a#/definitions/i\"}}");
+
+	check(schema, "{\"x\":1}", NULL);
+	check(schema, "{\"x\":\"y\"}",
+			"Invalid validation type, expected int or double but received string");
+}
+
+/* A test for a local reference if the base URI does not have any path. */
+static void test_jso_schema_validation_ref_base_uri_host(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema
+			= JSO_TEST_SCHEMA("\"$id\":\"http://h\",\"definitions\":{\"i\":{\"type\":\"integer\"}},"
+							  "\"properties\":{\"x\":{\"$ref\":\"#/definitions/i\"}}");
+
+	check(schema, "{\"x\":1}", NULL);
+	check(schema, "{\"x\":\"y\"}",
+			"Invalid validation type, expected int or double but received string");
+}
+
 /* A test for a base URI that is shared by more than 65536 subschemas. */
 static void test_jso_schema_validation_base_uri_shared(void **state)
 {
@@ -284,6 +312,31 @@ static void test_jso_schema_validation_ref_invalid_pointer(void **state)
 			"JsonPointer must start with slash, pointer: %s%n");
 }
 
+/* A test for a reference to a subschema with its own base URI. */
+static void test_jso_schema_validation_ref_subschema_base_uri(void **state)
+{
+	(void) state; /* unused */
+
+	const char *external = "External references are not currently supported";
+
+	check_schema_error(
+			JSO_TEST_SCHEMA(
+					"\"definitions\":{\"i\":{\"type\":\"integer\"}},\"properties\":{"
+					"\"x\":{\"$id\":\"http://h/c\",\"definitions\":{\"i\":{\"type\":\"string\"}},"
+					"\"properties\":{\"y\":{\"$ref\":\"http://h/c#/definitions/i\"}}}}"),
+			external);
+	check_schema_error(
+			JSO_TEST_SCHEMA(
+					"\"definitions\":{\"i\":{\"type\":\"integer\"}},\"properties\":{"
+					"\"x\":{\"$id\":\"b.json\",\"definitions\":{\"i\":{\"type\":\"string\"}},"
+					"\"allOf\":[{\"$ref\":\"#/definitions/i\"}]}}"),
+			external);
+	check_schema_error(
+			JSO_TEST_SCHEMA("\"properties\":{\"x\":{\"$id\":\"http://h/c\",\"properties\":{"
+							"\"y\":{\"$ref\":\"http://h/c#/properties/x\"}}}}"),
+			external);
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -295,8 +348,11 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
 		cmocka_unit_test(test_jso_schema_validation_array_composition),
 		cmocka_unit_test(test_jso_schema_validation_ref_siblings),
+		cmocka_unit_test(test_jso_schema_validation_ref_base_uri),
+		cmocka_unit_test(test_jso_schema_validation_ref_base_uri_host),
 		cmocka_unit_test(test_jso_schema_validation_base_uri_shared),
 		cmocka_unit_test(test_jso_schema_validation_ref_invalid_pointer),
+		cmocka_unit_test(test_jso_schema_validation_ref_subschema_base_uri),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

@@ -305,6 +305,7 @@ static void test_jso_schema_value_init_when_all_good_and_init_with_idref_set(voi
 	jso_object obj;
 
 	memset(&data, 0, sizeof(jso_value));
+	memset(&parent, 0, sizeof(jso_schema_value));
 	memset(&obj, 0, sizeof(jso_object));
 
 	data.data.obj = &obj;
@@ -391,7 +392,7 @@ static void test_jso_schema_value_init_when_all_good_and_init_with_idref_set(voi
 
 	expect_function_call(__wrap_jso_schema_reference_resolve);
 	expect_value(__wrap_jso_schema_reference_resolve, ref, &ref);
-	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &value.base_uri);
+	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &parent.base_uri);
 	expect_value(__wrap_jso_schema_reference_resolve, root_value, NULL);
 	expect_value(__wrap_jso_schema_reference_resolve, doc, &schema.doc);
 	will_return(__wrap_jso_schema_reference_resolve, JSO_SUCCESS);
@@ -492,6 +493,7 @@ static void test_jso_schema_value_init_when_all_good_and_init_with_draft4_id_set
 	jso_object obj;
 
 	memset(&data, 0, sizeof(jso_value));
+	memset(&parent, 0, sizeof(jso_schema_value));
 	memset(&obj, 0, sizeof(jso_object));
 
 	data.data.obj = &obj;
@@ -578,7 +580,7 @@ static void test_jso_schema_value_init_when_all_good_and_init_with_draft4_id_set
 
 	expect_function_call(__wrap_jso_schema_reference_resolve);
 	expect_value(__wrap_jso_schema_reference_resolve, ref, &ref);
-	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &value.base_uri);
+	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &parent.base_uri);
 	expect_value(__wrap_jso_schema_reference_resolve, root_value, NULL);
 	expect_value(__wrap_jso_schema_reference_resolve, doc, &schema.doc);
 	will_return(__wrap_jso_schema_reference_resolve, JSO_SUCCESS);
@@ -669,6 +671,7 @@ static void test_jso_schema_value_init_when_all_good_and_init_with_ref_only_set(
 	jso_object obj;
 
 	memset(&data, 0, sizeof(jso_value));
+	memset(&parent, 0, sizeof(jso_schema_value));
 	memset(&obj, 0, sizeof(jso_object));
 
 	data.data.obj = &obj;
@@ -754,7 +757,7 @@ static void test_jso_schema_value_init_when_all_good_and_init_with_ref_only_set(
 
 	expect_function_call(__wrap_jso_schema_reference_resolve);
 	expect_value(__wrap_jso_schema_reference_resolve, ref, &ref);
-	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &value.base_uri);
+	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &parent.base_uri);
 	expect_value(__wrap_jso_schema_reference_resolve, root_value, NULL);
 	expect_value(__wrap_jso_schema_reference_resolve, doc, &schema.doc);
 	will_return(__wrap_jso_schema_reference_resolve, JSO_SUCCESS);
@@ -790,6 +793,12 @@ static void test_jso_schema_value_init_when_all_good_and_keyword_init_disabled(v
 	expect_string(__wrap_jso_schema_value_data_alloc, type_name, "null");
 	will_return(__wrap_jso_schema_value_data_alloc, &value_data);
 
+	expect_function_call(__wrap_jso_schema_uri_inherit);
+	expect_value(__wrap_jso_schema_uri_inherit, schema, &schema);
+	expect_value(__wrap_jso_schema_uri_inherit, current_uri, &value.base_uri);
+	expect_value(__wrap_jso_schema_uri_inherit, parent_uri, &parent.base_uri);
+	will_return(__wrap_jso_schema_uri_inherit, JSO_SUCCESS);
+
 	jso_schema_value *result_value = jso_schema_value_init(
 			&schema, &data, &parent, "null", 64, JSO_SCHEMA_VALUE_TYPE_NULL, false);
 
@@ -811,6 +820,7 @@ static void test_jso_schema_value_init_when_ref_resolve_fails(void **state)
 	jso_object obj;
 
 	memset(&data, 0, sizeof(jso_value));
+	memset(&parent, 0, sizeof(jso_schema_value));
 	memset(&obj, 0, sizeof(jso_object));
 
 	data.data.obj = &obj;
@@ -896,7 +906,7 @@ static void test_jso_schema_value_init_when_ref_resolve_fails(void **state)
 
 	expect_function_call(__wrap_jso_schema_reference_resolve);
 	expect_value(__wrap_jso_schema_reference_resolve, ref, &ref);
-	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &value.base_uri);
+	expect_value(__wrap_jso_schema_reference_resolve, base_uri, &parent.base_uri);
 	expect_value(__wrap_jso_schema_reference_resolve, root_value, NULL);
 	expect_value(__wrap_jso_schema_reference_resolve, doc, &schema.doc);
 	will_return(__wrap_jso_schema_reference_resolve, JSO_FAILURE);

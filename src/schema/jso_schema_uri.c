@@ -102,8 +102,8 @@ jso_rc jso_schema_uri_set(jso_schema *schema, jso_schema_uri *current_uri,
 	if (jso_schema_uri_parse(schema, current_uri, new_uri) == JSO_FAILURE) {
 		return JSO_FAILURE;
 	}
-	// if there is no parent URI (root) or new_uri is absolute, we are done
-	if (parent_uri == NULL || current_uri->host_start > 0) {
+	// if there is no parent URI (root or no base) or new_uri is absolute, we are done
+	if (parent_uri == NULL || parent_uri->uri == NULL || current_uri->host_start > 0) {
 		return JSO_SUCCESS;
 	}
 	// if current URI is empty or just fragment, we append it to parent uri (excluding its fragment
@@ -147,9 +147,8 @@ jso_rc jso_schema_uri_inherit(
 		jso_schema *schema, jso_schema_uri *current_uri, jso_schema_uri *parent_uri)
 {
 	if (parent_uri->uri) {
-		current_uri->uri = jso_string_copy(parent_uri->uri);
-		current_uri->path_start = parent_uri->path_start;
-		current_uri->fragment_start = parent_uri->fragment_start;
+		*current_uri = *parent_uri;
+		jso_string_copy(current_uri->uri);
 	}
 	return JSO_SUCCESS;
 }
@@ -164,7 +163,7 @@ bool jso_schema_uri_base_equal(jso_schema_uri *base_uri, jso_schema_uri *current
 	if (current_uri->fragment_start == 0) {
 		return true;
 	}
-	if (base_uri->fragment_start == 0) {
+	if (base_uri->uri == NULL || base_uri->fragment_start == 0) {
 		return false;
 	}
 	size_t base_prefix_len = base_uri->fragment_start > 0 ? base_uri->fragment_start
