@@ -286,7 +286,7 @@ static inline jso_uint32 jso_string_get_hash(jso_string *str)
  */
 static inline ssize_t jso_string_find_char_pos(jso_string *str, char ch, size_t offset)
 {
-	jso_ctype *pch = memchr(JSO_STRING_VAL(str) + offset, (int) ch, str->len);
+	jso_ctype *pch = memchr(JSO_STRING_VAL(str) + offset, (int) ch, JSO_STRING_LEN(str) - offset);
 	return pch == NULL ? JSO_STRING_POS_NOT_FOUND : pch - JSO_STRING_VAL(str);
 }
 
