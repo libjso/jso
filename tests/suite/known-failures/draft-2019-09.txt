@@ -14,8 +14,8 @@ crash	anchor.json	URN base URI with URN and anchor ref	a non-string is invalid
 crash	anchor.json	URN base URI with URN and anchor ref	a string is valid
 schema	anchor.json	anchor within remote ref	remote anchor invalid
 schema	anchor.json	anchor within remote ref	remote anchor valid
-timeout	anchor.json	same $anchor with different base uri	$ref does not resolve to /$defs/A/allOf/0
-timeout	anchor.json	same $anchor with different base uri	$ref resolves to /$defs/A/allOf/1
+schema	anchor.json	same $anchor with different base uri	$ref does not resolve to /$defs/A/allOf/0
+schema	anchor.json	same $anchor with different base uri	$ref resolves to /$defs/A/allOf/1
 schema	boolean_schema.json	boolean schema 'false'	array is invalid
 schema	boolean_schema.json	boolean schema 'false'	boolean false is invalid
 schema	boolean_schema.json	boolean schema 'false'	boolean true is invalid
@@ -85,24 +85,24 @@ crash	id.json	URN ref with nested pointer ref	a non-string is invalid
 crash	id.json	URN ref with nested pointer ref	a string is valid
 crash	id.json	base URI change	base URI change ref invalid
 crash	id.json	base URI change	base URI change ref valid
-timeout	id.json	base URI change - change folder	number is valid
-timeout	id.json	base URI change - change folder	string is invalid
-timeout	id.json	base URI change - change folder in subschema	number is valid
-timeout	id.json	base URI change - change folder in subschema	string is invalid
+schema	id.json	base URI change - change folder	number is valid
+schema	id.json	base URI change - change folder	string is invalid
+schema	id.json	base URI change - change folder in subschema	number is valid
+schema	id.json	base URI change - change folder in subschema	string is invalid
 schema	id.json	order of evaluation: $id and $anchor and $ref	data is invalid against first definition
 schema	id.json	order of evaluation: $id and $anchor and $ref	data is valid against first definition
-timeout	id.json	order of evaluation: $id and $ref	data is invalid against first definition
-timeout	id.json	order of evaluation: $id and $ref	data is valid against first definition
-timeout	id.json	order of evaluation: $id and $ref on nested schema	data is invalid against nested sibling
-timeout	id.json	order of evaluation: $id and $ref on nested schema	data is valid against nested sibling
+schema	id.json	order of evaluation: $id and $ref	data is invalid against first definition
+schema	id.json	order of evaluation: $id and $ref	data is valid against first definition
+schema	id.json	order of evaluation: $id and $ref on nested schema	data is invalid against nested sibling
+schema	id.json	order of evaluation: $id and $ref on nested schema	data is valid against nested sibling
 schema	id.json	ref with absolute-path-reference	a string is valid
 schema	id.json	ref with absolute-path-reference	an integer is invalid
-timeout	id.json	refs with relative uris and defs	invalid on inner field
-timeout	id.json	refs with relative uris and defs	invalid on outer field
-timeout	id.json	refs with relative uris and defs	valid on both fields
-timeout	id.json	relative refs with absolute uris and defs	invalid on inner field
-timeout	id.json	relative refs with absolute uris and defs	invalid on outer field
-timeout	id.json	relative refs with absolute uris and defs	valid on both fields
+schema	id.json	refs with relative uris and defs	invalid on inner field
+schema	id.json	refs with relative uris and defs	invalid on outer field
+schema	id.json	refs with relative uris and defs	valid on both fields
+schema	id.json	relative refs with absolute uris and defs	invalid on inner field
+schema	id.json	relative refs with absolute uris and defs	invalid on outer field
+schema	id.json	relative refs with absolute uris and defs	valid on both fields
 schema	id.json	remote HTTP ref with different $id	number is invalid
 schema	id.json	remote HTTP ref with different $id	string is valid
 schema	id.json	remote HTTP ref with different URN $id	number is invalid
@@ -151,35 +151,21 @@ crash	patternProperties.json	patternProperties with boolean schemas	object with 
 wrong	propertyNames.json	propertyNames with boolean schema false	object with any properties is invalid
 wrong	propertyNames.json	propertyNames with const	object with any other property is invalid
 wrong	propertyNames.json	propertyNames with enum	object with any other property is invalid
-timeout	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	integer does not match as a property value
-timeout	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	integer matches at the outer level
-timeout	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	single level match
-timeout	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	two levels, integer does not match as a property value
-timeout	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	two levels, properties match with inner definition
-timeout	recursiveRef.json	$recursiveRef with nesting	integer matches at the outer level
-timeout	recursiveRef.json	$recursiveRef with nesting	integer now matches as a property value
-timeout	recursiveRef.json	$recursiveRef with nesting	single level match
-timeout	recursiveRef.json	$recursiveRef with nesting	two levels, properties match with $recursiveRef
-timeout	recursiveRef.json	$recursiveRef with nesting	two levels, properties match with inner definition
+wrong	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	integer does not match as a property value
+wrong	recursiveRef.json	$recursiveRef with $recursiveAnchor: false works like $ref	two levels, integer does not match as a property value
 wrong	recursiveRef.json	$recursiveRef with no $recursiveAnchor in the initial target schema resource	leaf node does not match: recursion uses the inner schema
 wrong	recursiveRef.json	$recursiveRef with no $recursiveAnchor in the outer schema resource	leaf node does not match: recursion only uses inner schema
-timeout	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	integer does not match as a property value
-timeout	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	integer matches at the outer level
-timeout	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	single level match
-timeout	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	two levels, integer does not match as a property value
-timeout	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	two levels, properties match with inner definition
+wrong	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	integer does not match as a property value
+wrong	recursiveRef.json	$recursiveRef with no $recursiveAnchor works like $ref	two levels, integer does not match as a property value
 wrong	recursiveRef.json	$recursiveRef without $recursiveAnchor works like $ref	recursive mismatch
-timeout	recursiveRef.json	$recursiveRef without using nesting	integer does not match as a property value
-timeout	recursiveRef.json	$recursiveRef without using nesting	integer matches at the outer level
-timeout	recursiveRef.json	$recursiveRef without using nesting	single level match
-timeout	recursiveRef.json	$recursiveRef without using nesting	two levels, no match
-timeout	recursiveRef.json	$recursiveRef without using nesting	two levels, properties match with inner definition
+wrong	recursiveRef.json	$recursiveRef without using nesting	integer does not match as a property value
+wrong	recursiveRef.json	$recursiveRef without using nesting	two levels, no match
 schema	recursiveRef.json	$ref with $recursiveAnchor	extra items allowed for inner arrays
 schema	recursiveRef.json	$ref with $recursiveAnchor	extra items disallowed for root
-timeout	recursiveRef.json	dynamic $recursiveRef destination (not predictable at schema compile time)	integer node
-timeout	recursiveRef.json	dynamic $recursiveRef destination (not predictable at schema compile time)	numeric node
-timeout	recursiveRef.json	multiple dynamic paths to the $recursiveRef keyword	recurse to anyLeafNode - floats are allowed
-timeout	recursiveRef.json	multiple dynamic paths to the $recursiveRef keyword	recurse to integerNode - floats are not allowed
+schema	recursiveRef.json	dynamic $recursiveRef destination (not predictable at schema compile time)	integer node
+schema	recursiveRef.json	dynamic $recursiveRef destination (not predictable at schema compile time)	numeric node
+schema	recursiveRef.json	multiple dynamic paths to the $recursiveRef keyword	recurse to anyLeafNode - floats are allowed
+schema	recursiveRef.json	multiple dynamic paths to the $recursiveRef keyword	recurse to integerNode - floats are not allowed
 schema	ref.json	Recursive references between schemas	invalid tree
 schema	ref.json	Recursive references between schemas	valid tree
 schema	ref.json	escaped pointer ref	percent invalid
@@ -217,8 +203,8 @@ wrong	unevaluatedItems.json	unevaluatedItems before $ref	with unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems can see annotations from if without then and else	invalid in case if is evaluated
 wrong	unevaluatedItems.json	unevaluatedItems can't see inside cousins	always fails
 wrong	unevaluatedItems.json	unevaluatedItems false	with unevaluated items
-timeout	unevaluatedItems.json	unevaluatedItems with $recursiveRef	with no unevaluated items
-timeout	unevaluatedItems.json	unevaluatedItems with $recursiveRef	with unevaluated items
+schema	unevaluatedItems.json	unevaluatedItems with $recursiveRef	with no unevaluated items
+schema	unevaluatedItems.json	unevaluatedItems with $recursiveRef	with unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with $ref	with unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with anyOf	when one schema matches and has unevaluated items
 wrong	unevaluatedItems.json	unevaluatedItems with anyOf	when two schemas match and has unevaluated items
@@ -284,8 +270,8 @@ wrong	unevaluatedProperties.json	unevaluatedProperties can't see inside cousins 
 wrong	unevaluatedProperties.json	unevaluatedProperties false	with unevaluated properties
 wrong	unevaluatedProperties.json	unevaluatedProperties not affected by propertyNames	string property is invalid
 wrong	unevaluatedProperties.json	unevaluatedProperties schema	with invalid unevaluated properties
-timeout	unevaluatedProperties.json	unevaluatedProperties with $recursiveRef	with no unevaluated properties
-timeout	unevaluatedProperties.json	unevaluatedProperties with $recursiveRef	with unevaluated properties
+schema	unevaluatedProperties.json	unevaluatedProperties with $recursiveRef	with no unevaluated properties
+schema	unevaluatedProperties.json	unevaluatedProperties with $recursiveRef	with unevaluated properties
 wrong	unevaluatedProperties.json	unevaluatedProperties with $ref	with unevaluated properties
 wrong	unevaluatedProperties.json	unevaluatedProperties with adjacent patternProperties	with unevaluated properties
 wrong	unevaluatedProperties.json	unevaluatedProperties with adjacent properties	with unevaluated properties

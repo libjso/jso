@@ -57,24 +57,24 @@ nostream	enum.json	enum with true does not match 1	float one is invalid
 nostream	enum.json	nul characters in strings	match string with nul
 schema	id-legacy.json	$id must be resolved against nearest parent, not just immediate parent	non-number is invalid
 schema	id-legacy.json	$id must be resolved against nearest parent, not just immediate parent	number is valid
-timeout	id-legacy.json	$ref prevents a sibling $id from changing the base uri	$ref resolves to /definitions/base_foo, data does not validate
-timeout	id-legacy.json	$ref prevents a sibling $id from changing the base uri	$ref resolves to /definitions/base_foo, data validates
+schema	id-legacy.json	$ref prevents a sibling $id from changing the base uri	$ref resolves to /definitions/base_foo, data does not validate
+schema	id-legacy.json	$ref prevents a sibling $id from changing the base uri	$ref resolves to /definitions/base_foo, data validates
 crash	id-legacy.json	URN base URI with URN and JSON pointer ref	a non-string is invalid
 crash	id-legacy.json	URN base URI with URN and JSON pointer ref	a string is valid
 crash	id-legacy.json	URN ref with nested pointer ref	a non-string is invalid
 crash	id-legacy.json	URN ref with nested pointer ref	a string is valid
-timeout	id-legacy.json	base URI change - change folder	number is valid
-timeout	id-legacy.json	base URI change - change folder	string is invalid
-timeout	id-legacy.json	base URI change - change folder in subschema	number is valid
-timeout	id-legacy.json	base URI change - change folder in subschema	string is invalid
+schema	id-legacy.json	base URI change - change folder	number is valid
+schema	id-legacy.json	base URI change - change folder	string is invalid
+schema	id-legacy.json	base URI change - change folder in subschema	number is valid
+schema	id-legacy.json	base URI change - change folder in subschema	string is invalid
 schema	id-legacy.json	ref with absolute-path-reference	a string is valid
 schema	id-legacy.json	ref with absolute-path-reference	an integer is invalid
-timeout	id-legacy.json	refs with relative uris and defs	invalid on inner field
-timeout	id-legacy.json	refs with relative uris and defs	invalid on outer field
-timeout	id-legacy.json	refs with relative uris and defs	valid on both fields
-timeout	id-legacy.json	relative refs with absolute uris and defs	invalid on inner field
-timeout	id-legacy.json	relative refs with absolute uris and defs	invalid on outer field
-timeout	id-legacy.json	relative refs with absolute uris and defs	valid on both fields
+schema	id-legacy.json	refs with relative uris and defs	invalid on inner field
+schema	id-legacy.json	refs with relative uris and defs	invalid on outer field
+schema	id-legacy.json	refs with relative uris and defs	valid on both fields
+schema	id-legacy.json	relative refs with absolute uris and defs	invalid on inner field
+schema	id-legacy.json	relative refs with absolute uris and defs	invalid on outer field
+schema	id-legacy.json	relative refs with absolute uris and defs	valid on both fields
 schema	id-legacy.json	remote HTTP ref with different $id	number is invalid
 schema	id-legacy.json	remote HTTP ref with different $id	string is valid
 schema	id-legacy.json	remote HTTP ref with different URN $id	number is invalid

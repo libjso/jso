@@ -26,21 +26,39 @@
 
 #include "../jso.h"
 
+// Get position of the end of the path which is the start of query or fragment or the end of URI
+static size_t jso_schema_uri_path_end(jso_string *uri_value)
+{
+	size_t pos;
+	for (pos = 0; pos < JSO_STRING_LEN(uri_value); pos++) {
+		jso_ctype ch = JSO_STRING_VAL(uri_value)[pos];
+		if (ch == '?' || ch == '#') {
+			break;
+		}
+	}
+	return pos;
+}
+
 static void jso_schema_uri_parse_internal(jso_schema_uri *uri, jso_string *uri_value)
 {
 	ssize_t path_start;
+	ssize_t path_end = jso_schema_uri_path_end(uri_value);
 	ssize_t colon_pos = jso_string_find_char_pos(uri_value, ':', 0);
-	if (colon_pos > 0 && JSO_STRING_LEN(uri_value) > 4 && colon_pos < JSO_STRING_LEN(uri_value) - 3
+	if (colon_pos > 0 && colon_pos < path_end && JSO_STRING_LEN(uri_value) > 4
+			&& colon_pos < JSO_STRING_LEN(uri_value) - 3
 			&& JSO_STRING_VAL(uri_value)[colon_pos + 1] == '/'
 			&& JSO_STRING_VAL(uri_value)[colon_pos + 2] == '/') {
 		uri->host_start = colon_pos + 3;
-		path_start = jso_string_find_char_pos(uri_value, '/', 0);
+		path_start = jso_string_find_char_pos(uri_value, '/', uri->host_start);
+		if (path_start >= path_end) {
+			path_start = JSO_STRING_POS_NOT_FOUND;
+		}
 	} else {
 		uri->host_start = JSO_STRING_POS_NOT_FOUND;
 		path_start = 0;
 	}
 	uri->path_start = path_start;
-	uri->fragment_start = jso_string_find_char_pos(uri_value, '#', path_start > 0 ? path_start : 0);
+	uri->fragment_start = jso_string_find_char_pos(uri_value, '#', 0);
 }
 
 // Parse URI - currently very lax (this will need to be made much stricker)
@@ -52,15 +70,25 @@ jso_rc jso_schema_uri_parse(jso_schema *schema, jso_schema_uri *uri, jso_string 
 }
 
 static jso_rc jso_schema_uri_merge(jso_schema *schema, jso_schema_uri *current_uri,
-		jso_schema_uri *parent_uri, size_t parent_uri_prefix_len)
+		jso_schema_uri *parent_uri, size_t parent_uri_prefix_len, bool add_slash)
 {
-	jso_string *concat_str = jso_string_concat_prefixes(parent_uri->uri, parent_uri_prefix_len,
-			current_uri->uri, JSO_STRING_LEN(current_uri->uri));
+	size_t slash_len = add_slash ? 1 : 0;
+	size_t current_len = JSO_STRING_LEN(current_uri->uri);
+	jso_string *concat_str = jso_string_alloc(parent_uri_prefix_len + slash_len + current_len);
 	if (concat_str == NULL) {
 		jso_schema_error_format(schema, JSO_SCHEMA_ERROR_URI_ALLOC,
 				"Allocation of URI concatenation result failed");
 		return JSO_FAILURE;
 	}
+	jso_ctype *val = JSO_STRING_VAL(concat_str);
+	if (parent_uri_prefix_len > 0) {
+		memcpy(val, JSO_STRING_VAL(parent_uri->uri), parent_uri_prefix_len);
+	}
+	if (add_slash) {
+		val[parent_uri_prefix_len] = '/';
+	}
+	memcpy(val + parent_uri_prefix_len + slash_len, JSO_STRING_VAL(current_uri->uri), current_len);
+	JSO_STRING_LEN(concat_str) = parent_uri_prefix_len + slash_len + current_len;
 	jso_string_free(current_uri->uri);
 	jso_schema_uri_parse_internal(current_uri, concat_str);
 	current_uri->uri = concat_str;
@@ -78,13 +106,13 @@ jso_rc jso_schema_uri_set(jso_schema *schema, jso_schema_uri *current_uri,
 	if (parent_uri == NULL || current_uri->host_start > 0) {
 		return JSO_SUCCESS;
 	}
-	// if current URI is just fragment, we append it to parent uri (excluding its fragment if there
-	// is any)
-	if (current_uri->fragment_start == 0) {
+	// if current URI is empty or just fragment, we append it to parent uri (excluding its fragment
+	// if there is any)
+	if (JSO_STRING_LEN(current_uri->uri) == 0 || current_uri->fragment_start == 0) {
 		size_t parent_uri_prefix_len = parent_uri->fragment_start >= 0
 				? parent_uri->fragment_start
 				: JSO_STRING_LEN(parent_uri->uri);
-		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_uri_prefix_len);
+		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_uri_prefix_len, false);
 	}
 	// at this stage there must be path set, otherwise something went wrong
 	JSO_ASSERT_GE(current_uri->path_start, 0);
@@ -92,23 +120,27 @@ jso_rc jso_schema_uri_set(jso_schema *schema, jso_schema_uri *current_uri,
 	if (JSO_STRING_VAL(current_uri->uri)[current_uri->path_start] == '/') {
 		size_t parent_uri_prefix_len = parent_uri->path_start >= 0
 				? parent_uri->path_start
-				: JSO_STRING_LEN(parent_uri->uri);
-		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_uri_prefix_len);
+				: jso_schema_uri_path_end(parent_uri->uri);
+		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_uri_prefix_len, false);
+	}
+	size_t parent_path_end = jso_schema_uri_path_end(parent_uri->uri);
+	// if current URI starts with query, we append it to the parent path
+	if (JSO_STRING_VAL(current_uri->uri)[0] == '?') {
+		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_path_end, false);
 	}
 	// current URI path is relative
-	// if there is no path for parent, we just merge the whole parent URI with the current URI
+	// if there is no path for parent, we add the current URI as a path after the parent host
 	if (parent_uri->path_start < 0) {
-		return jso_schema_uri_merge(
-				schema, current_uri, parent_uri, JSO_STRING_LEN(parent_uri->uri));
+		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_path_end, true);
 	}
-	// now we have relative current URI and some parent URI so we find last slash and append current
-	// URI to it
-	size_t last_slash = parent_uri->path_start;
-	for (ssize_t pos = last_slash; pos >= 0;
-			pos = jso_string_find_char_pos(parent_uri->uri, '/', pos)) {
-		last_slash = (size_t) pos;
+	// now we have relative current URI and some parent URI so we find last slash of its path and
+	// append current URI after it
+	size_t prefix_len = parent_path_end;
+	while (prefix_len > parent_uri->path_start
+			&& JSO_STRING_VAL(parent_uri->uri)[prefix_len - 1] != '/') {
+		prefix_len--;
 	}
-	return jso_schema_uri_merge(schema, current_uri, parent_uri, last_slash);
+	return jso_schema_uri_merge(schema, current_uri, parent_uri, prefix_len, false);
 }
 
 jso_rc jso_schema_uri_inherit(

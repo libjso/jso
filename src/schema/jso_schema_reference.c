@@ -39,6 +39,7 @@ jso_schema_reference *jso_schema_reference_create(
 		return NULL;
 	}
 	if (jso_schema_uri_set(schema, &ref->uri, &value->base_uri, ref_uri) == JSO_FAILURE) {
+		jso_schema_uri_clear(&ref->uri);
 		jso_free(ref);
 		return NULL;
 	}
