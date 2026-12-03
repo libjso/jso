@@ -95,6 +95,49 @@ static void test_jso_parser_parse_cstr_nested_object(void **state)
 	jso_value_clear(&result);
 }
 
+/* A test for parsing numbers with a fraction that starts with zero. */
+static void test_jso_parser_parse_cstr_fraction_leading_zero(void **state)
+{
+	(void) state; /* unused */
+
+	static const struct {
+		const char *json;
+		double value;
+	} cases[] = {
+		{ "2.05", 2.05 },
+		{ "-2.0001", -2.0001 },
+		{ "0.00", 0.0 },
+		{ "0.001e2", 0.001e2 },
+		{ "2.50", 2.5 },
+	};
+	jso_parser_options options = { .max_depth = 1000 };
+
+	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+		jso_value result;
+		assert_int_equal(JSO_SUCCESS,
+				jso_parse_cstr(cases[i].json, strlen(cases[i].json), &options, &result));
+		assert_int_equal(JSO_TYPE_DOUBLE, JSO_TYPE(result));
+		assert_true(cases[i].value == JSO_DVAL(result));
+		jso_value_clear(&result);
+	}
+}
+
+/* A test for rejecting a number without fraction digits. */
+static void test_jso_parser_parse_cstr_fraction_empty(void **state)
+{
+	(void) state; /* unused */
+
+	static const char *const cases[] = { "2.", "-2.", "2.e1", "2.x" };
+	jso_parser_options options = { .max_depth = 1000 };
+
+	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+		jso_value result;
+		assert_int_equal(
+				JSO_FAILURE, jso_parse_cstr(cases[i], strlen(cases[i]), &options, &result));
+		jso_value_clear(&result);
+	}
+}
+
 /* A test for freeing an error that has no schema error. */
 static void test_jso_parser_error_without_schema_error(void **state)
 {
@@ -113,6 +156,8 @@ int main(void)
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test(test_jso_parser_parse_cstr_simple_object),
 		cmocka_unit_test(test_jso_parser_parse_cstr_nested_object),
+		cmocka_unit_test(test_jso_parser_parse_cstr_fraction_leading_zero),
+		cmocka_unit_test(test_jso_parser_parse_cstr_fraction_empty),
 		cmocka_unit_test(test_jso_parser_error_without_schema_error),
 	};
 
