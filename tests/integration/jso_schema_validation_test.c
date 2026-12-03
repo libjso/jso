@@ -253,6 +253,28 @@ static void test_jso_schema_validation_ref_siblings(void **state)
 			"{\"a\":1}", NULL);
 }
 
+/* A test for a base URI that is shared by more than 65536 subschemas. */
+static void test_jso_schema_validation_base_uri_shared(void **state)
+{
+	(void) state; /* unused */
+
+	const char *start = JSO_TEST_SCHEMA(
+			"\"$id\":\"http://h/a\",\"type\":\"object\",\"properties\":{\"p\":{}");
+	// the closing brackets of the schema start are replaced by the rest of properties
+	size_t start_len = strlen(start) - 1, size = start_len + 66000 * 16;
+	char *schema = malloc(size);
+	assert_non_null(schema);
+	memcpy(schema, start, start_len);
+	size_t len = start_len;
+	for (int i = 0; i < 66000; i++) {
+		len += snprintf(schema + len, size - len, ",\"p%d\":{}", i);
+	}
+	snprintf(schema + len, size - len, "}}");
+
+	check(schema, "{\"p\":1}", NULL);
+	free(schema);
+}
+
 /* A test for a reference with a fragment that is not a JSON pointer. */
 static void test_jso_schema_validation_ref_invalid_pointer(void **state)
 {
@@ -273,6 +295,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
 		cmocka_unit_test(test_jso_schema_validation_array_composition),
 		cmocka_unit_test(test_jso_schema_validation_ref_siblings),
+		cmocka_unit_test(test_jso_schema_validation_base_uri_shared),
 		cmocka_unit_test(test_jso_schema_validation_ref_invalid_pointer),
 	};
 

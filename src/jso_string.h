@@ -49,9 +49,9 @@ typedef unsigned char jso_ctype;
  */
 struct _jso_string {
 	/* reference count */
-	jso_uint16 refcount;
+	jso_uint32 refcount : 28;
 	/* string flags */
-	jso_uint16 flags;
+	jso_uint32 flags : 4;
 	/* hash value */
 	jso_uint32 hash;
 	/** string length */
