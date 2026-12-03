@@ -43,6 +43,8 @@ JSO_API jso_rc jso_schema_validation_stream_init(
 	JSO_ASSERT_GE(stack_capacity, 1);
 	jso_schema_validation_stack *stack = JSO_STREAM_VALIDATION_STREAM_STACK_P(stream);
 
+	// Errors of the previous validation do not apply
+	jso_schema_reset_error(schema);
 	// Initialize validation stack
 	if (jso_schema_validation_stack_init(schema, stack, stack_capacity) == JSO_FAILURE) {
 		return JSO_FAILURE;
@@ -267,6 +269,14 @@ JSO_API jso_rc jso_schema_validation_stream_value(
 			}
 		}
 		if (jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
+			return JSO_FAILURE;
+		}
+	}
+	// The root layer is done so report the error before its positions are cleared.
+	if (stack->last_separator == NULL) {
+		pos = jso_schema_validation_stack_root_position(stack);
+		if (pos->validation_result == JSO_SCHEMA_VALIDATION_INVALID
+				&& jso_schema_validation_position_report_error(schema, pos) == JSO_FAILURE) {
 			return JSO_FAILURE;
 		}
 	}

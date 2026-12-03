@@ -62,6 +62,9 @@ JSO_API jso_error *jso_error_new(jso_error_type type, size_t first_column, size_
 JSO_API jso_error *jso_error_new_from_schema(jso_schema *schema)
 {
 	jso_error *error = jso_error_new_ex(JSO_ERROR_SCHEMA, NULL);
+	if (error == NULL) {
+		return NULL;
+	}
 	error->schema_error = jso_schema_move_error(schema);
 	return error;
 }

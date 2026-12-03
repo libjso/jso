@@ -325,6 +325,17 @@ void jso_schema_validation_position_clear_errors(jso_schema_validation_position 
 	}
 }
 
+jso_rc jso_schema_validation_position_report_error(
+		jso_schema *schema, jso_schema_validation_position *pos)
+{
+	if (pos->errors == NULL || pos->errors->tail == NULL) {
+		return jso_schema_error_set(
+				schema, JSO_SCHEMA_ERROR_VALIDATION_KEYWORD, "Instance is not valid");
+	}
+
+	return jso_schema_error_set(schema, pos->errors->tail->error_type, pos->errors->tail->message);
+}
+
 jso_schema_validation_result jso_schema_validation_value_type_error_ex(
 		jso_schema_validation_position *pos, jso_value_type expected,
 		jso_value_type expected_alternative, jso_value_type actual)

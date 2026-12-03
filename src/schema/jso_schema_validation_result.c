@@ -99,6 +99,7 @@ jso_rc jso_schema_validation_result_propagate(
 				if (pos->validation_result == JSO_SCHEMA_VALIDATION_VALID) {
 					parent_pos->any_of_valid = true;
 				} else {
+					branch_to_propagate = JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ANY_OF;
 					should_propagate_errors = true;
 				}
 				break;
@@ -116,6 +117,7 @@ jso_rc jso_schema_validation_result_propagate(
 						parent_pos->one_of_valid = true;
 					}
 				} else {
+					branch_to_propagate = JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ONE_OF;
 					should_propagate_errors = true;
 				}
 				break;
