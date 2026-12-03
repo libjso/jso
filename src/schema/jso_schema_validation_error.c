@@ -82,6 +82,10 @@ static void jso_schema_validation_error_free(jso_schema_validation_position_erro
 		jso_free(error->message);
 	}
 
+	if (error->keyword) {
+		jso_free(error->keyword);
+	}
+
 	if (error->location) {
 		for (jso_uint32 i = 0; i < error->location_size; i++) {
 			jso_schema_validation_error_location_free(&error->location[i]);
@@ -106,6 +110,9 @@ static jso_rc jso_schema_validation_error_add_location(jso_schema_validation_pos
 		error->location_capacity = new_capacity;
 	}
 
+	if (location->type == JSO_SCHEMA_VALIDATION_POSITION_ERROR_LOCATION_OBJECT) {
+		jso_string_copy(location->key);
+	}
 	error->location[error->location_size] = *location;
 	error->location_size++;
 
@@ -149,23 +156,20 @@ void jso_schema_validation_errors_branch_free(
 	if (errors == NULL) {
 		return;
 	}
-	if (branch == 0) {
-		jso_schema_validation_errors_free(errors);
-		return;
-	}
 
 	jso_schema_validation_position_error *current = errors->head;
 	jso_schema_validation_position_error *prev = NULL;
 	while (current != NULL) {
 		jso_schema_validation_position_error *next = current->next;
 		if (current->branch == branch) {
+			if (prev) {
+				prev->next = next;
+			} else {
+				errors->head = next;
+			}
+			errors->count--;
 			jso_schema_validation_error_free(current);
 		} else {
-			if (prev) {
-				prev->next = current;
-			} else {
-				errors->head = prev;
-			}
 			prev = current;
 		}
 		current = next;
@@ -192,6 +196,7 @@ static jso_schema_validation_result jso_schema_validation_error_set_internal(
 	if (pos->errors == NULL) {
 		pos->errors = jso_schema_validation_errors_create();
 		if (pos->errors == NULL) {
+			jso_free(message);
 			return JSO_SCHEMA_VALIDATION_ERROR;
 		}
 	}
@@ -199,6 +204,7 @@ static jso_schema_validation_result jso_schema_validation_error_set_internal(
 	jso_schema_validation_position_error *error
 			= jso_schema_validation_error_create(type, keyword, message);
 	if (error == NULL) {
+		jso_free(message);
 		return JSO_SCHEMA_VALIDATION_ERROR;
 	}
 
@@ -233,7 +239,7 @@ jso_schema_validation_result jso_schema_validation_error_vformat(
 		buf[JSO_SCHEMA_ERROR_FORMAT_SIZE] = '\0';
 	}
 
-	return jso_schema_validation_error_set_internal(pos, type, keyword, buf);
+	return jso_schema_validation_error_set(pos, type, keyword, buf);
 }
 
 jso_schema_validation_result jso_schema_validation_error_format(jso_schema_validation_position *pos,
@@ -266,7 +272,7 @@ jso_rc jso_schema_validation_error_propagate_to_parent(jso_schema_validation_pos
 	if (pos->object_key != NULL) {
 		// Object property access
 		location.type = JSO_SCHEMA_VALIDATION_POSITION_ERROR_LOCATION_OBJECT;
-		location.key = jso_string_copy(pos->object_key);
+		location.key = pos->object_key;
 	} else if (parent_pos->current_value
 			&& parent_pos->current_value->type == JSO_SCHEMA_VALUE_TYPE_ARRAY) {
 		// Array element access
@@ -277,6 +283,7 @@ jso_rc jso_schema_validation_error_propagate_to_parent(jso_schema_validation_pos
 		jso_schema_validation_position_error *current = pos->errors->head;
 		while (current != NULL) {
 			jso_schema_validation_position_error *next = current->next;
+			current->branch = branch;
 			current->next = NULL;
 			jso_schema_validation_errors_append(parent_pos->errors, current);
 			current = next;
@@ -292,20 +299,20 @@ jso_rc jso_schema_validation_error_propagate_to_parent(jso_schema_validation_pos
 		jso_schema_validation_position_error *next = current->next;
 
 		if (jso_schema_validation_error_add_location(current, &location) == JSO_FAILURE) {
-			jso_schema_validation_error_location_free(&location);
 			return JSO_FAILURE;
 		}
 
 		// Transfer error to parent
+		pos->errors->head = next;
+		pos->errors->count--;
 		current->branch = branch;
 		current->next = NULL;
 		jso_schema_validation_errors_append(parent_pos->errors, current);
 		current = next;
 	}
 
-	// Clear the child errors list
-	pos->errors->head = pos->errors->tail = NULL;
-	pos->errors->count = 0;
+	// All errors were transferred
+	pos->errors->tail = NULL;
 
 	return JSO_SUCCESS;
 }

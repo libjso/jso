@@ -200,11 +200,16 @@ jso_rc jso_schema_validation_result_propagate(
 		if (jso_schema_validation_error_propagate_to_parent(pos, parent_pos, branch_to_propagate)
 				== JSO_FAILURE) {
 			// On allocation failure, set a generic error on parent
-			return jso_schema_error_set(
+			jso_schema_error_set(
 					schema, JSO_SCHEMA_ERROR_VALIDATION_PROPAGATION, "Error propagation failed");
+			return JSO_FAILURE;
 		}
 	} else {
-		jso_schema_validation_errors_branch_free(pos->errors, branch_to_free);
+		jso_schema_validation_position_clear_errors(pos);
+	}
+
+	if (branch_to_free != 0) {
+		jso_schema_validation_errors_branch_free(parent_pos->errors, branch_to_free);
 	}
 
 	return JSO_SUCCESS;
