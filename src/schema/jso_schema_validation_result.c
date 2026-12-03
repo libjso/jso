@@ -65,11 +65,10 @@ jso_rc jso_schema_validation_result_propagate(
 				// Typed composition ignores failures for invalid type
 				if (pos->validation_result != JSO_SCHEMA_VALIDATION_VALID) {
 					if (pos->validation_invalid_reason
-							== JSO_SCHEMA_VALIDATION_INVALID_REASON_TYPE) {
-						should_propagate_errors = true;
-					} else {
+							!= JSO_SCHEMA_VALIDATION_INVALID_REASON_TYPE) {
 						jso_schema_validation_result_set_parent_result(
 								parent_pos, pos->validation_result);
+						should_propagate_errors = true;
 					}
 				}
 				break;
