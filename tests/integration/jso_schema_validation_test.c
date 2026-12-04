@@ -211,6 +211,31 @@ static void test_jso_schema_validation_array_composition(void **state)
 			"Array number of items is 2 which is greater than max number of items 1");
 }
 
+/* A test for keywords next to $ref that are ignored before draft 2019-09. */
+static void test_jso_schema_validation_ref_siblings(void **state)
+{
+	(void) state; /* unused */
+
+	const char *object = JSO_TEST_SCHEMA(
+			"\"definitions\":{\"o\":{\"properties\":{\"a\":{\"type\":\"integer\"}}}},"
+			"\"properties\":{\"x\":{\"$ref\":\"#/definitions/o\",\"type\":\"object\","
+			"\"properties\":{\"a\":{\"type\":\"string\"}},\"maxProperties\":0,"
+			"\"additionalProperties\":false}}");
+	const char *type = JSO_TEST_SCHEMA(
+			"\"definitions\":{\"a\":{}},\"properties\":{\"x\":{\"$ref\":\"#/definitions/a\","
+			"\"type\":\"string\"}}");
+
+	check(object, "{\"x\":{\"a\":1,\"b\":2}}", NULL);
+	check(object, "{\"x\":{\"a\":\"y\"}}",
+			"Invalid validation type, expected int or double but received string");
+	check(type, "{\"x\":[1]}", NULL);
+	check(type, "{\"x\":{\"a\":1}}", NULL);
+	check(type, "{\"x\":1}", NULL);
+	check(JSO_TEST_SCHEMA("\"definitions\":{\"a\":{}},\"dependencies\":{\"a\":{"
+						  "\"$ref\":\"#/definitions/a\",\"type\":\"string\"}}"),
+			"{\"a\":1}", NULL);
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -221,6 +246,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_conditional),
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
 		cmocka_unit_test(test_jso_schema_validation_array_composition),
+		cmocka_unit_test(test_jso_schema_validation_ref_siblings),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

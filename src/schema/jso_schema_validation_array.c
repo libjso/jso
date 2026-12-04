@@ -55,14 +55,6 @@ static jso_schema_value *jso_schema_validation_array_find_item(jso_schema_valida
 	return jso_schema_array_get(items, index);
 }
 
-/* Keywords next to $ref are ignored before draft 2019-09. */
-static inline bool jso_schema_validation_array_is_ref(
-		jso_schema_validation_stack *stack, jso_schema_validation_position *pos)
-{
-	return JSO_SCHEMA_VALUE_REF_P(pos->current_value) != NULL
-			&& stack->root_schema->version < JSO_SCHEMA_VERSION_DRAFT_2019_09;
-}
-
 jso_schema_validation_result jso_schema_validation_array_start(
 		jso_schema_validation_stack *stack, jso_schema_validation_position *pos)
 {
@@ -70,7 +62,8 @@ jso_schema_validation_result jso_schema_validation_array_start(
 	JSO_ASSERT_EQ(JSO_SCHEMA_VALUE_TYPE_ARRAY, JSO_SCHEMA_VALUE_TYPE_P(value));
 	jso_schema_value_array *arrval = JSO_SCHEMA_VALUE_DATA_ARR_P(value);
 
-	if (pos->is_final_validation_result || jso_schema_validation_array_is_ref(stack, pos)) {
+	if (pos->is_final_validation_result
+			|| jso_schema_value_is_ref_only(stack->root_schema, value)) {
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
 
@@ -97,7 +90,8 @@ jso_schema_validation_result jso_schema_validation_array_append(
 	JSO_ASSERT_EQ(JSO_SCHEMA_VALUE_TYPE_ARRAY, JSO_SCHEMA_VALUE_TYPE_P(value));
 	jso_schema_value_array *arrval = JSO_SCHEMA_VALUE_DATA_ARR_P(value);
 
-	if (pos->is_final_validation_result || jso_schema_validation_array_is_ref(stack, pos)) {
+	if (pos->is_final_validation_result
+			|| jso_schema_value_is_ref_only(stack->root_schema, value)) {
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
 
