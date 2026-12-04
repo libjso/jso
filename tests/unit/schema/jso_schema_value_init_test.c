@@ -904,6 +904,9 @@ static void test_jso_schema_value_init_when_ref_resolve_fails(void **state)
 	expect_function_call(__wrap_jso_schema_reference_free);
 	expect_value(__wrap_jso_schema_reference_free, ref, &ref);
 
+	expect_function_call(__wrap_jso_schema_value_free);
+	expect_value(__wrap_jso_schema_value_free, schema_value, &value);
+
 	jso_schema_value *result_value = jso_schema_value_init(
 			&schema, &data, &parent, "null", 64, JSO_SCHEMA_VALUE_TYPE_NULL, true);
 

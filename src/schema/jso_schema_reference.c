@@ -111,7 +111,9 @@ jso_rc jso_schema_reference_resolve(jso_schema_reference *ref, jso_schema_uri *b
 	if (JSO_POINTER_ERROR_TYPE(jp) != JSO_POINTER_ERROR_NONE) {
 		// TODO: proper pointer to reference mapping
 		jso_schema_error_format(
-				schema, JSO_SCHEMA_ERROR_REFERENCE_POINTER, JSO_POINTER_ERROR_MESSAGE(jp));
+				schema, JSO_SCHEMA_ERROR_REFERENCE_POINTER, "%s", JSO_POINTER_ERROR_MESSAGE(jp));
+		jso_pointer_free(jp);
+		return JSO_FAILURE;
 	}
 
 	jso_rc jp_result = jso_pointer_resolve(jp, doc, &result);

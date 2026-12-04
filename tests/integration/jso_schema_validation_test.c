@@ -29,6 +29,8 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <setjmp.h>
 #include <cmocka.h>
@@ -43,6 +45,21 @@ static void parse_schema(jso_schema *schema, const char *json)
 	assert_int_equal(JSO_SUCCESS, jso_parse_cstr(json, strlen(json), &options, &value));
 	jso_schema_init(schema);
 	assert_int_equal(JSO_SUCCESS, jso_schema_parse(schema, &value));
+	jso_value_clear(&value);
+}
+
+/* Check that the schema is rejected with the message. */
+static void check_schema_error(const char *json, const char *message)
+{
+	jso_schema schema;
+	jso_value value;
+	jso_parser_options options = { .max_depth = 1000 };
+
+	assert_int_equal(JSO_SUCCESS, jso_parse_cstr(json, strlen(json), &options, &value));
+	jso_schema_init(&schema);
+	assert_int_equal(JSO_FAILURE, jso_schema_parse(&schema, &value));
+	assert_string_equal(message, JSO_SCHEMA_ERROR_MESSAGE(&schema));
+	jso_schema_clear(&schema);
 	jso_value_clear(&value);
 }
 
@@ -236,6 +253,15 @@ static void test_jso_schema_validation_ref_siblings(void **state)
 			"{\"a\":1}", NULL);
 }
 
+/* A test for a reference with a fragment that is not a JSON pointer. */
+static void test_jso_schema_validation_ref_invalid_pointer(void **state)
+{
+	(void) state; /* unused */
+
+	check_schema_error(JSO_TEST_SCHEMA("\"properties\":{\"a\":{\"$ref\":\"#%s%n\"}}"),
+			"JsonPointer must start with slash, pointer: %s%n");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -247,6 +273,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
 		cmocka_unit_test(test_jso_schema_validation_array_composition),
 		cmocka_unit_test(test_jso_schema_validation_ref_siblings),
+		cmocka_unit_test(test_jso_schema_validation_ref_invalid_pointer),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);
