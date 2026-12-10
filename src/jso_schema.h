@@ -453,8 +453,6 @@ typedef struct _jso_schema_keyword {
 #define JSO_SCHEMA_VALUE_COMMON_FIELDS() \
 	/** parent pointer */ \
 	jso_schema_value *parent; \
-	/** regural expression if used by patternProperties */ \
-	jso_re_code *re; \
 	/** id keyword */ \
 	jso_schema_keyword id; \
 	/** ref keyword */ \
@@ -691,6 +689,8 @@ struct _jso_schema_value {
 	jso_schema_uri base_uri;
 	/* reference */
 	jso_schema_reference *ref;
+	/** regular expression if used by patternProperties */
+	jso_re_code *re;
 };
 
 /**
@@ -843,7 +843,7 @@ struct _jso_schema_value {
  * @param _psv schema value pointer
  * @return The schema regular expression of type @ref jso_re_code.
  */
-#define JSO_SCHEMA_VALUE_REGEXP_P(_psv) JSO_SCHEMA_VALUE_DATA_COMMON_P(_psv)->re
+#define JSO_SCHEMA_VALUE_REGEXP_P(_psv) (_psv)->re
 
 /**
  * Get schema value regular expression for the supplied schema value.
@@ -851,7 +851,7 @@ struct _jso_schema_value {
  * @param _sv schema value
  * @return The schema regular expression of type @ref jso_re_code.
  */
-#define JSO_SCHEMA_VALUE_REGEXP(_sv) JSO_SCHEMA_VALUE_DATA_COMMON(_sv)->re
+#define JSO_SCHEMA_VALUE_REGEXP(_sv) (_sv).re
 
 /**
  * Get schema value type for the supplied schema value pointer.

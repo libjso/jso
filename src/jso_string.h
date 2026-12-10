@@ -49,9 +49,9 @@ typedef unsigned char jso_ctype;
  */
 struct _jso_string {
 	/* reference count */
-	jso_uint16 refcount;
+	jso_uint32 refcount : 28;
 	/* string flags */
-	jso_uint16 flags;
+	jso_uint32 flags : 4;
 	/* hash value */
 	jso_uint32 hash;
 	/** string length */
@@ -286,7 +286,7 @@ static inline jso_uint32 jso_string_get_hash(jso_string *str)
  */
 static inline ssize_t jso_string_find_char_pos(jso_string *str, char ch, size_t offset)
 {
-	jso_ctype *pch = memchr(JSO_STRING_VAL(str) + offset, (int) ch, str->len);
+	jso_ctype *pch = memchr(JSO_STRING_VAL(str) + offset, (int) ch, JSO_STRING_LEN(str) - offset);
 	return pch == NULL ? JSO_STRING_POS_NOT_FOUND : pch - JSO_STRING_VAL(str);
 }
 
@@ -307,8 +307,12 @@ static inline jso_string *jso_string_concat_prefixes(
 	if (str == NULL) {
 		return str;
 	}
-	memcpy(JSO_STRING_VAL(str), JSO_STRING_VAL(s1), s1_len);
-	memcpy(&JSO_STRING_VAL(str)[s1_len], JSO_STRING_VAL(s2), s2_len);
+	if (s1_len > 0) {
+		memcpy(JSO_STRING_VAL(str), JSO_STRING_VAL(s1), s1_len);
+	}
+	if (s2_len > 0) {
+		memcpy(&JSO_STRING_VAL(str)[s1_len], JSO_STRING_VAL(s2), s2_len);
+	}
 	JSO_STRING_VAL(str)[len] = '\0';
 	JSO_STRING_LEN(str) = len;
 	return str;

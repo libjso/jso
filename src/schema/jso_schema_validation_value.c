@@ -59,6 +59,13 @@ jso_schema_validation_result jso_schema_validation_value(jso_schema *schema,
 		return JSO_SCHEMA_VALIDATION_INVALID;
 	}
 
+	if (jso_schema_value_is_ref_only(schema, value)) {
+		if (pos->dependency_key != NULL) {
+			return jso_schema_validation_object_dependency_schema(schema, pos, instance);
+		}
+		return pos->validation_result;
+	}
+
 	jso_schema_validation_result result
 			= jso_schema_validation_common_value(schema, pos, value, instance);
 	if (result != JSO_SCHEMA_VALIDATION_VALID) {
