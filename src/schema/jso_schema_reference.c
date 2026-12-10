@@ -125,6 +125,14 @@ jso_rc jso_schema_reference_resolve(jso_schema_reference *ref, jso_schema_uri *b
 		return JSO_FAILURE;
 	}
 
+	if (JSO_TYPE_P(result) != JSO_TYPE_OBJECT
+			&& (JSO_TYPE_P(result) != JSO_TYPE_BOOL
+					|| schema->version < JSO_SCHEMA_VERSION_DRAFT_06)) {
+		jso_schema_error_format(
+				schema, JSO_SCHEMA_ERROR_REFERENCE_RESOLVE, "Reference does not point to a schema");
+		return JSO_FAILURE;
+	}
+
 	jso_schema_value *ref_schema_value = jso_schema_value_parse(schema, result, ref->parent);
 	if (ref_schema_value == NULL) {
 		return JSO_FAILURE;

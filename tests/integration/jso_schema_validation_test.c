@@ -364,6 +364,22 @@ static void test_jso_schema_validation_ref_network_path(void **state)
 			"External references are not currently supported");
 }
 
+/* A test for a reference to a value that is not a schema. */
+static void test_jso_schema_validation_ref_not_schema(void **state)
+{
+	(void) state; /* unused */
+
+	const char *message = "Reference does not point to a schema";
+
+	check_schema_error(
+			JSO_TEST_SCHEMA("\"definitions\":{\"n\":5},\"$ref\":\"#/definitions/n\""), message);
+	check_schema_error(JSO_TEST_SCHEMA("\"properties\":{\"a\":{\"$ref\":\"#/properties/b\"},"
+									   "\"b\":7}"),
+			message);
+	check(JSO_TEST_SCHEMA("\"definitions\":{\"f\":false},\"$ref\":\"#/definitions/f\""), "1",
+			"Schema value is always invalid");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -382,6 +398,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_ref_invalid_pointer),
 		cmocka_unit_test(test_jso_schema_validation_ref_subschema_base_uri),
 		cmocka_unit_test(test_jso_schema_validation_ref_network_path),
+		cmocka_unit_test(test_jso_schema_validation_ref_not_schema),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);
