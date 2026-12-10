@@ -82,5 +82,5 @@ if test "x$jso_debug" = "xyes"; then
   AC_DEFINE([JSO_DEBUG_ENABLED], [1], [Whether debug is enabled])
 fi
 
-AC_CONFIG_FILES([Makefile src/Makefile tests/unit/Makefile tests/integration/Makefile])
+AC_CONFIG_FILES([Makefile src/Makefile tests/unit/Makefile tests/integration/Makefile tests/suite/Makefile])
 AC_OUTPUT

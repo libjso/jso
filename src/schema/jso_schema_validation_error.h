@@ -33,6 +33,10 @@
 
 #include <stdarg.h>
 
+/* Branches of alternative errors that are freed when the composition is valid. */
+#define JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ANY_OF 3
+#define JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ONE_OF 4
+
 jso_schema_validation_result jso_schema_validation_error_set(jso_schema_validation_position *pos,
 		jso_schema_error_type type, const char *keyword, const char *message);
 
@@ -52,6 +56,9 @@ void jso_schema_validation_errors_branch_free(
 		jso_schema_validation_position_errors *errors, jso_uint32 branch);
 
 void jso_schema_validation_position_clear_errors(jso_schema_validation_position *pos);
+
+jso_rc jso_schema_validation_position_report_error(
+		jso_schema *schema, jso_schema_validation_position *pos);
 
 jso_schema_validation_result jso_schema_validation_value_type_error_ex(
 		jso_schema_validation_position *pos, jso_value_type expected,

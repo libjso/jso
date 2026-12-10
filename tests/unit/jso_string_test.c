@@ -121,6 +121,24 @@ static void test_jso_string_has_hash(void **state)
 	jso_string_free(str);
 }
 
+/* A test case that tests finding of a character position. */
+static void test_jso_string_find_char_pos(void **state)
+{
+	(void) state; /* unused */
+
+	jso_string *str = jso_string_create_from_cstr("a/b/c");
+
+	assert_int_equal(1, jso_string_find_char_pos(str, '/', 0));
+	assert_int_equal(3, jso_string_find_char_pos(str, '/', 2));
+	assert_int_equal(JSO_STRING_POS_NOT_FOUND, jso_string_find_char_pos(str, '/', 4));
+	assert_int_equal(JSO_STRING_POS_NOT_FOUND, jso_string_find_char_pos(str, '/', 5));
+	// characters after the end of the string are not searched
+	JSO_STRING_LEN(str) = 3;
+	assert_int_equal(JSO_STRING_POS_NOT_FOUND, jso_string_find_char_pos(str, '/', 2));
+
+	jso_string_free(str);
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -130,6 +148,7 @@ int main(void)
 		cmocka_unit_test(test_jso_string_copy),
 		cmocka_unit_test(test_jso_string_get_hash),
 		cmocka_unit_test(test_jso_string_has_hash),
+		cmocka_unit_test(test_jso_string_find_char_pos),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

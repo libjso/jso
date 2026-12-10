@@ -40,7 +40,8 @@ jso_schema_validation_result jso_schema_validation_common_value(jso_schema *sche
 			return jso_schema_validation_error_composition_set(
 					pos, "any", "No anyOf subschema was valid");
 		}
-		jso_schema_validation_position_clear_errors(pos);
+		jso_schema_validation_errors_branch_free(
+				pos->errors, JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ANY_OF);
 	}
 
 	if (JSO_SCHEMA_KW_IS_SET(comval->one_of)) {
@@ -49,7 +50,8 @@ jso_schema_validation_result jso_schema_validation_common_value(jso_schema *sche
 			return jso_schema_validation_error_composition_set(
 					pos, "oneOf", "No oneOf subschema was valid");
 		}
-		jso_schema_validation_position_clear_errors(pos);
+		jso_schema_validation_errors_branch_free(
+				pos->errors, JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ONE_OF);
 	}
 
 	if (JSO_SCHEMA_KW_IS_SET(comval->type_list)) {
@@ -58,7 +60,6 @@ jso_schema_validation_result jso_schema_validation_common_value(jso_schema *sche
 			return jso_schema_validation_error_type_set(
 					pos, "Value is not any of the listed types");
 		}
-		jso_schema_validation_position_clear_errors(pos);
 	}
 
 	if (JSO_SCHEMA_KW_IS_SET(comval->enum_elements)) {

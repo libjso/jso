@@ -93,7 +93,7 @@ static void test_jso_schema_value_clear_mixed(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 
 	jso_schema_value_common *comval = jso_calloc(1, sizeof(jso_schema_value_common));
 	value.data.comval = comval;
@@ -111,12 +111,30 @@ static void test_jso_schema_value_clear_mixed(void **state)
 	jso_schema_value_clear(&value);
 }
 
+/* Test freeing boolean schema with regular expression. */
+static void test_jso_schema_value_clear_object_boolean(void **state)
+{
+	(void) state; /* unused */
+
+	jso_re_code code;
+	jso_schema_value value = { 0 };
+
+	JSO_SCHEMA_VALUE_TYPE(value) = JSO_SCHEMA_VALUE_TYPE_OBJECT_BOOLEAN;
+	JSO_SCHEMA_VALUE_REGEXP(value) = &code;
+
+	expect_function_call(__wrap_jso_re_code_free);
+	expect_value(__wrap_jso_re_code_free, keyword, &code);
+
+	jso_schema_value_clear(&value);
+	assert_null(JSO_SCHEMA_VALUE_REGEXP(value));
+}
+
 /* Test freeing null value. */
 static void test_jso_schema_value_clear_null(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 	jso_schema_value_null *nulval = jso_calloc(1, sizeof(jso_schema_value_null));
 	value.data.nulval = nulval;
 
@@ -138,7 +156,7 @@ static void test_jso_schema_value_clear_boolean(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 	jso_schema_value_boolean *boolval = jso_calloc(1, sizeof(jso_schema_value_boolean));
 	value.data.boolval = boolval;
 
@@ -160,7 +178,7 @@ static void test_jso_schema_value_clear_integer(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 	jso_schema_value_integer *intval = jso_calloc(1, sizeof(jso_schema_value_integer));
 	value.data.intval = intval;
 
@@ -187,7 +205,7 @@ static void test_jso_schema_value_clear_string(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 	jso_schema_value_string *strval = jso_calloc(1, sizeof(jso_schema_value_string));
 	value.data.strval = strval;
 
@@ -212,7 +230,7 @@ static void test_jso_schema_value_clear_array(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 	jso_schema_value_array *arrval = jso_calloc(1, sizeof(jso_schema_value_array));
 	value.data.arrval = arrval;
 
@@ -240,7 +258,7 @@ static void test_jso_schema_value_clear_object(void **state)
 {
 	(void) state; /* unused */
 
-	jso_schema_value value;
+	jso_schema_value value = { 0 };
 	jso_schema_value_object *objval = jso_calloc(1, sizeof(jso_schema_value_object));
 	value.data.objval = objval;
 
@@ -271,6 +289,7 @@ int main(void)
 {
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test(test_jso_schema_value_clear_mixed),
+		cmocka_unit_test(test_jso_schema_value_clear_object_boolean),
 		cmocka_unit_test(test_jso_schema_value_clear_null),
 		cmocka_unit_test(test_jso_schema_value_clear_boolean),
 		cmocka_unit_test(test_jso_schema_value_clear_integer),
