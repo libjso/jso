@@ -1361,14 +1361,22 @@ struct _jso_schema_validation_position {
 typedef struct _jso_schema_validation_stack {
 	/** root schema */
 	jso_schema *root_schema;
-	/** validation positions */
-	jso_schema_validation_position *positions;
+	/** blocks of validation positions that keep their address when the stack grows */
+	jso_schema_validation_position **blocks;
+	/** number of allocated blocks */
+	size_t block_count;
+	/** number of blocks that fit in the blocks array */
+	size_t block_capacity;
+	/** number of positions in all allocated blocks */
+	size_t capacity;
+	/** mask of a position index in its block */
+	size_t block_mask;
+	/** number of positions in a block as a power of two */
+	jso_uint32 block_bits;
 	/** last separator position */
 	jso_schema_validation_position *last_separator;
 	/** the current stack depth */
 	jso_uint32 depth;
-	/** allocated capacity */
-	size_t capacity;
 	/** used stack size */
 	size_t size;
 	/** marked position in the stack - used for clearing not needed postions */

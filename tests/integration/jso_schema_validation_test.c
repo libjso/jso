@@ -380,6 +380,25 @@ static void test_jso_schema_validation_ref_not_schema(void **state)
 			"Schema value is always invalid");
 }
 
+/* A test for a validation stack that grows while its positions are used. */
+static void test_jso_schema_validation_stack_growth(void **state)
+{
+	(void) state; /* unused */
+
+	char schema[2048];
+	size_t len = snprintf(schema, sizeof(schema), "%s", JSO_TEST_SCHEMA("\"allOf\":["));
+	// the closing bracket of the schema start is replaced by the subschemas
+	len--;
+	for (int i = 0; i < 64; i++) {
+		len += snprintf(
+				schema + len, sizeof(schema) - len, "%s{\"type\":\"integer\"}", i == 0 ? "" : ",");
+	}
+	snprintf(schema + len, sizeof(schema) - len, "]}");
+
+	check(schema, "1", NULL);
+	check(schema, "\"a\"", "Invalid validation type, expected int or double but received string");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -399,6 +418,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_ref_subschema_base_uri),
 		cmocka_unit_test(test_jso_schema_validation_ref_network_path),
 		cmocka_unit_test(test_jso_schema_validation_ref_not_schema),
+		cmocka_unit_test(test_jso_schema_validation_stack_growth),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);
