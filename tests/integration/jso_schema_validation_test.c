@@ -353,6 +353,17 @@ static void test_jso_schema_validation_ref_subschema_base_uri(void **state)
 			external);
 }
 
+/* A test for a reference with a host and the scheme of the base URI. */
+static void test_jso_schema_validation_ref_network_path(void **state)
+{
+	(void) state; /* unused */
+
+	check_schema_error(JSO_TEST_SCHEMA("\"$id\":\"https://a.test//b.test/c\","
+									   "\"definitions\":{\"i\":{\"type\":\"integer\"}},"
+									   "\"$ref\":\"//b.test/c#/definitions/i\""),
+			"External references are not currently supported");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -370,6 +381,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_base_uri_shared),
 		cmocka_unit_test(test_jso_schema_validation_ref_invalid_pointer),
 		cmocka_unit_test(test_jso_schema_validation_ref_subschema_base_uri),
+		cmocka_unit_test(test_jso_schema_validation_ref_network_path),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

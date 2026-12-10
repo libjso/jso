@@ -114,6 +114,12 @@ jso_rc jso_schema_uri_set(jso_schema *schema, jso_schema_uri *current_uri,
 				: JSO_STRING_LEN(parent_uri->uri);
 		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_uri_prefix_len, false);
 	}
+	// if current URI starts with a host, we use just scheme from parent URI
+	if (JSO_STRING_LEN(current_uri->uri) > 1 && JSO_STRING_VAL(current_uri->uri)[0] == '/'
+			&& JSO_STRING_VAL(current_uri->uri)[1] == '/') {
+		size_t parent_uri_prefix_len = parent_uri->host_start > 0 ? parent_uri->host_start - 2 : 0;
+		return jso_schema_uri_merge(schema, current_uri, parent_uri, parent_uri_prefix_len, false);
+	}
 	// at this stage there must be path set, otherwise something went wrong
 	JSO_ASSERT_GE(current_uri->path_start, 0);
 	// if the path is absolute, we use just host from parent URI and use the rest from currrent URI

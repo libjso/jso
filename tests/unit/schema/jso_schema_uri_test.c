@@ -90,6 +90,8 @@ static void test_jso_schema_uri_set_absolute(void **state)
 	check("http://h/a", "#/a://b", "http://h/a#/a://b");
 	check("http://h/a?q#x", "", "http://h/a?q");
 	check("http://h/a?q#x", "?r", "http://h/a?r");
+	check("https://h/a", "//g/b", "https://g/b");
+	check("https://h/a", "//g", "https://g");
 }
 
 /* A test for setting of URI if the parent does not have any. */
