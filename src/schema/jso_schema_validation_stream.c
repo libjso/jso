@@ -221,8 +221,15 @@ JSO_API jso_rc jso_schema_validation_stream_array_append(jso_schema_validation_s
 		++pos->count;
 		// The array append is called only for valid array schema values, and it adds schema for the
 		// next item.
-		if (JSO_SCHEMA_VALUE_TYPE_P(pos->current_value) == JSO_SCHEMA_VALUE_TYPE_ARRAY
-				&& jso_schema_validation_array_append(stack, pos) != JSO_SCHEMA_VALIDATION_VALID) {
+		jso_schema_validation_result append_result
+				= JSO_SCHEMA_VALUE_TYPE_P(pos->current_value) == JSO_SCHEMA_VALUE_TYPE_ARRAY
+				? jso_schema_validation_array_append(stack, pos)
+				: JSO_SCHEMA_VALIDATION_VALID;
+		if (append_result == JSO_SCHEMA_VALIDATION_ERROR) {
+			pos->validation_result = JSO_SCHEMA_VALIDATION_ERROR;
+			return JSO_FAILURE;
+		}
+		if (append_result != JSO_SCHEMA_VALIDATION_VALID) {
 			if (jso_schema_validation_stream_should_terminate(schema, pos)) {
 				return JSO_FAILURE;
 			}
