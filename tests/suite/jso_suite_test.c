@@ -458,7 +458,8 @@ static pid_t suite_start(suite_case *item, bool verbose)
 		signal(SIGXCPU, SIG_DFL);
 		signal(SIGALRM, SIG_DFL);
 		alarm(SUITE_TIMEOUT_SECONDS);
-		_exit(SUITE_EXIT_BASE + suite_run_case(item));
+		/* exit runs the leak check of LeakSanitizer */
+		exit(SUITE_EXIT_BASE + suite_run_case(item));
 	}
 	return pid;
 }
