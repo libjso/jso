@@ -307,8 +307,12 @@ static inline jso_string *jso_string_concat_prefixes(
 	if (str == NULL) {
 		return str;
 	}
-	memcpy(JSO_STRING_VAL(str), JSO_STRING_VAL(s1), s1_len);
-	memcpy(&JSO_STRING_VAL(str)[s1_len], JSO_STRING_VAL(s2), s2_len);
+	if (s1_len > 0) {
+		memcpy(JSO_STRING_VAL(str), JSO_STRING_VAL(s1), s1_len);
+	}
+	if (s2_len > 0) {
+		memcpy(&JSO_STRING_VAL(str)[s1_len], JSO_STRING_VAL(s2), s2_len);
+	}
 	JSO_STRING_VAL(str)[len] = '\0';
 	JSO_STRING_LEN(str) = len;
 	return str;

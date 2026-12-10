@@ -65,11 +65,10 @@ jso_rc jso_schema_validation_result_propagate(
 				// Typed composition ignores failures for invalid type
 				if (pos->validation_result != JSO_SCHEMA_VALIDATION_VALID) {
 					if (pos->validation_invalid_reason
-							== JSO_SCHEMA_VALIDATION_INVALID_REASON_TYPE) {
-						should_propagate_errors = true;
-					} else {
+							!= JSO_SCHEMA_VALIDATION_INVALID_REASON_TYPE) {
 						jso_schema_validation_result_set_parent_result(
 								parent_pos, pos->validation_result);
+						should_propagate_errors = true;
 					}
 				}
 				break;
@@ -100,6 +99,7 @@ jso_rc jso_schema_validation_result_propagate(
 				if (pos->validation_result == JSO_SCHEMA_VALIDATION_VALID) {
 					parent_pos->any_of_valid = true;
 				} else {
+					branch_to_propagate = JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ANY_OF;
 					should_propagate_errors = true;
 				}
 				break;
@@ -117,6 +117,7 @@ jso_rc jso_schema_validation_result_propagate(
 						parent_pos->one_of_valid = true;
 					}
 				} else {
+					branch_to_propagate = JSO_SCHEMA_VALIDATION_ERROR_BRANCH_ONE_OF;
 					should_propagate_errors = true;
 				}
 				break;
@@ -200,11 +201,16 @@ jso_rc jso_schema_validation_result_propagate(
 		if (jso_schema_validation_error_propagate_to_parent(pos, parent_pos, branch_to_propagate)
 				== JSO_FAILURE) {
 			// On allocation failure, set a generic error on parent
-			return jso_schema_error_set(
+			jso_schema_error_set(
 					schema, JSO_SCHEMA_ERROR_VALIDATION_PROPAGATION, "Error propagation failed");
+			return JSO_FAILURE;
 		}
 	} else {
-		jso_schema_validation_errors_branch_free(pos->errors, branch_to_free);
+		jso_schema_validation_position_clear_errors(pos);
+	}
+
+	if (branch_to_free != 0) {
+		jso_schema_validation_errors_branch_free(parent_pos->errors, branch_to_free);
 	}
 
 	return JSO_SUCCESS;

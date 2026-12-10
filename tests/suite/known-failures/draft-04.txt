@@ -1,0 +1,113 @@
+schema	anchor-legacy.json	$ref to $ref finds detached $anchor (id)	non-number is invalid
+schema	anchor-legacy.json	$ref to $ref finds detached $anchor (id)	number is valid
+schema	anchor-legacy.json	Location-independent identifier (id)	match
+schema	anchor-legacy.json	Location-independent identifier (id)	mismatch
+schema	anchor-legacy.json	Location-independent identifier in remote ref (id)	integer is valid
+schema	anchor-legacy.json	Location-independent identifier in remote ref (id)	string is invalid
+timeout	anchor-legacy.json	Location-independent identifier with base URI change in subschema (id)	match
+timeout	anchor-legacy.json	Location-independent identifier with base URI change in subschema (id)	mismatch
+schema	anchor-legacy.json	Reference an anchor with a non-relative URI (id)	match
+schema	anchor-legacy.json	Reference an anchor with a non-relative URI (id)	mismatch
+crash	anchor-legacy.json	URN base URI with URN and anchor ref (id)	a non-string is invalid
+crash	anchor-legacy.json	URN base URI with URN and anchor ref (id)	a string is valid
+schema	anchor-legacy.json	anchor within remote ref (id)	remote anchor invalid
+schema	anchor-legacy.json	anchor within remote ref (id)	remote anchor valid
+wrong	enum.json	enum with 0 does not match false	float zero is valid
+wrong	enum.json	enum with 1 does not match true	float one is valid
+wrong	enum.json	enum with [0] does not match [false]	[0.0] is valid
+wrong	enum.json	enum with [1] does not match [true]	[1.0] is valid
+nostream	enum.json	enum with [false] does not match [0]	[0.0] is invalid
+nostream	enum.json	enum with [true] does not match [1]	[1.0] is invalid
+nostream	enum.json	enum with false does not match 0	float zero is invalid
+nostream	enum.json	enum with true does not match 1	float one is invalid
+nostream	enum.json	nul characters in strings	match string with nul
+timeout	id-legacy.json	$ref prevents a sibling id from changing the base uri	$ref resolves to /definitions/base_foo, data does not validate
+timeout	id-legacy.json	$ref prevents a sibling id from changing the base uri	$ref resolves to /definitions/base_foo, data validates
+crash	id-legacy.json	URN base URI with URN and JSON pointer ref (id)	a non-string is invalid
+crash	id-legacy.json	URN base URI with URN and JSON pointer ref (id)	a string is valid
+crash	id-legacy.json	URN ref with nested pointer ref (id)	a non-string is invalid
+crash	id-legacy.json	URN ref with nested pointer ref (id)	a string is valid
+crash	id-legacy.json	base URI change	base URI change ref invalid
+crash	id-legacy.json	base URI change	base URI change ref valid
+timeout	id-legacy.json	base URI change - change folder (id)	number is valid
+timeout	id-legacy.json	base URI change - change folder (id)	string is invalid
+timeout	id-legacy.json	base URI change - change folder in subschema (id)	number is valid
+timeout	id-legacy.json	base URI change - change folder in subschema (id)	string is invalid
+crash	id-legacy.json	id must be resolved against nearest parent, not just immediate parent	non-number is invalid
+crash	id-legacy.json	id must be resolved against nearest parent, not just immediate parent	number is valid
+schema	id-legacy.json	ref with absolute-path-reference (id)	a string is valid
+schema	id-legacy.json	ref with absolute-path-reference (id)	an integer is invalid
+timeout	id-legacy.json	refs with relative uris and defs (id)	invalid on inner field
+timeout	id-legacy.json	refs with relative uris and defs (id)	invalid on outer field
+timeout	id-legacy.json	refs with relative uris and defs (id)	valid on both fields
+timeout	id-legacy.json	relative refs with absolute uris and defs (id)	invalid on inner field
+timeout	id-legacy.json	relative refs with absolute uris and defs (id)	invalid on outer field
+timeout	id-legacy.json	relative refs with absolute uris and defs (id)	valid on both fields
+schema	id-legacy.json	remote HTTP ref with different URN id	number is invalid
+schema	id-legacy.json	remote HTTP ref with different URN id	string is valid
+schema	id-legacy.json	remote HTTP ref with different id	number is invalid
+schema	id-legacy.json	remote HTTP ref with different id	string is valid
+schema	id-legacy.json	remote HTTP ref with nested absolute ref (id)	number is invalid
+schema	id-legacy.json	remote HTTP ref with nested absolute ref (id)	string is valid
+crash	id-legacy.json	simple URN base URI with $ref via the URN (id)	invalid under the URN IDed schema
+crash	id-legacy.json	simple URN base URI with $ref via the URN (id)	valid under the URN IDed schema
+crash	id-legacy.json	simple base URI using an arbitrary URI scheme with $ref to that URI (id)	invalid under the arbitrary scheme IDed schema
+crash	id-legacy.json	simple base URI using an arbitrary URI scheme with $ref to that URI (id)	valid under the arbitrary scheme IDed schema
+crash	id-legacy.json	simple tag URI base URI with $ref via the tag URI (id)	invalid under the tag URI IDed schema
+crash	id-legacy.json	simple tag URI base URI with $ref via the tag URI (id)	valid under the tag URI IDed schema
+wrong	maxLength.json	maxLength validation	two graphemes is long enough
+nostream	maximum.json	exclusiveMaximum validation (boolean form)	boundary point is invalid
+nostream	maximum.json	maximum validation	boundary point is valid
+nostream	maximum.json	maximum validation (explicit false exclusivity)	boundary point is valid
+nostream	maximum.json	maximum validation with unsigned integer	boundary point float is valid
+wrong	minLength.json	minLength validation	one grapheme is not long enough
+schema	minimum.json	exclusiveMinimum validation (boolean form)	above the minimum is still valid
+schema	minimum.json	exclusiveMinimum validation (boolean form)	boundary point is invalid
+schema	minimum.json	minimum validation	above the minimum is valid
+schema	minimum.json	minimum validation	below the minimum is invalid
+schema	minimum.json	minimum validation	boundary point is valid
+schema	minimum.json	minimum validation	ignores non-numbers
+schema	minimum.json	minimum validation (explicit false exclusivity)	above the minimum is valid
+schema	minimum.json	minimum validation (explicit false exclusivity)	below the minimum is invalid
+schema	minimum.json	minimum validation (explicit false exclusivity)	boundary point is valid
+schema	minimum.json	minimum validation (explicit false exclusivity)	ignores non-numbers
+nostream	minimum.json	minimum validation with signed integer	boundary point with float is valid
+schema	multipleOf.json	multipleOf number	-4.5 is multiple of 1.5
+schema	multipleOf.json	multipleOf number	35 is not multiple of 1.5
+schema	multipleOf.json	multipleOf number	4.5 is multiple of 1.5
+schema	multipleOf.json	multipleOf number	zero is multiple of anything
+schema	multipleOf.json	multipleOf small number	0.0075 is multiple of 0.0001
+schema	multipleOf.json	multipleOf small number	0.00751 is not multiple of 0.0001
+schema	multipleOf.json	multipleOf very small number	1.5e-8 is not multiple of 1e-8
+schema	multipleOf.json	multipleOf very small number	4e-8 is multiple of 1e-8
+schema	multipleOf.json	multipleOf when float division = inf	invalid, but naive implementations may raise an overflow error
+schema	multipleOf.json	small multiple of large integer	any integer is a multiple of 1e-8
+nostream	pattern.json	pattern validation	ignores floats
+schema	ref-legacy.json	escaped pointer ref	percent invalid
+schema	ref-legacy.json	escaped pointer ref	percent valid
+schema	ref-legacy.json	escaped pointer ref	slash invalid
+schema	ref-legacy.json	escaped pointer ref	slash valid
+schema	ref-legacy.json	escaped pointer ref	tilde invalid
+schema	ref-legacy.json	escaped pointer ref	tilde valid
+schema	ref-legacy.json	fragment within remote ref	remote fragment invalid
+schema	ref-legacy.json	fragment within remote ref	remote fragment valid
+schema	ref-legacy.json	ref within remote ref	ref within ref invalid
+schema	ref-legacy.json	ref within remote ref	ref within ref valid
+schema	ref-legacy.json	refs with quote	object with numbers is valid
+schema	ref-legacy.json	refs with quote	object with strings is invalid
+schema	ref-legacy.json	remote ref with ref to definitions	invalid
+schema	ref-legacy.json	remote ref with ref to definitions	valid
+schema	ref-legacy.json	root ref in remote ref	null is valid
+schema	ref-legacy.json	root ref in remote ref	object is invalid
+schema	ref-legacy.json	root ref in remote ref	string is valid
+schema	ref.json	Recursive references between schemas	invalid tree
+schema	ref.json	Recursive references between schemas	valid tree
+schema	ref.json	remote ref	remote ref invalid
+schema	ref.json	remote ref	remote ref valid
+schema	ref.json	root pointer ref	match
+schema	ref.json	root pointer ref	mismatch
+schema	ref.json	root pointer ref	recursive match
+schema	ref.json	root pointer ref	recursive mismatch
+nostream	type.json	number type matches numbers	a float with zero fractional part is a number
+nostream	uniqueItems.json	uniqueItems validation	numbers are unique if mathematically unequal
+nostream	uniqueItems.json	uniqueItems=false validation	numbers are unique if mathematically unequal
