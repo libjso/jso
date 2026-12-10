@@ -251,6 +251,94 @@ static void test_jso_schema_validation_ref_siblings(void **state)
 	check(JSO_TEST_SCHEMA("\"definitions\":{\"a\":{}},\"dependencies\":{\"a\":{"
 						  "\"$ref\":\"#/definitions/a\",\"type\":\"string\"}}"),
 			"{\"a\":1}", NULL);
+	check(JSO_TEST_SCHEMA("\"definitions\":{\"a\":{}},\"$ref\":\"#/definitions/a\","
+						  "\"allOf\":[{\"type\":\"string\"}]"),
+			"1", NULL);
+}
+
+/* A test for keywords next to $ref that are applied since draft 2019-09. */
+static void test_jso_schema_validation_ref_siblings_2019(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema
+			= "{\"$schema\":\"https://json-schema.org/draft/2019-09/schema\","
+			  "\"$defs\":{\"a\":{\"type\":\"integer\"}},\"$ref\":\"#/$defs/a\","
+			  "\"allOf\":[{\"minimum\":2}],\"anyOf\":[{\"maximum\":5},{\"multipleOf\":10}]}";
+
+	check(schema, "3", NULL);
+	check(schema, "20", NULL);
+	check(schema, "1", "Value 1 is lower than minimum value 2");
+	check(schema, "7", "No anyOf subschema was valid");
+	check(schema, "\"a\"", "Invalid validation type, expected int or double but received string");
+	check("{\"$schema\":\"https://json-schema.org/draft/2019-09/schema\","
+		  "\"$defs\":{\"a\":{}},\"$ref\":\"#/$defs/a\","
+		  "\"oneOf\":[{\"maximum\":5},{\"multipleOf\":10}]}",
+			"7", "No oneOf subschema was valid");
+}
+
+/* Check that the instance is valid or invalid, after parsing and during parsing. */
+static void check_valid(const char *schema_json, const char *instance_json, jso_bool valid)
+{
+	jso_schema schema;
+	jso_value instance;
+	jso_parser_options options = { .max_depth = 1000 };
+
+	parse_schema(&schema, schema_json);
+	assert_int_equal(
+			JSO_SUCCESS, jso_parse_cstr(instance_json, strlen(instance_json), &options, &instance));
+	assert_int_equal(valid ? JSO_SCHEMA_VALIDATION_VALID : JSO_SCHEMA_VALIDATION_INVALID,
+			jso_schema_validate(&schema, &instance));
+	jso_value_clear(&instance);
+	jso_schema_clear_error(&schema);
+
+	options.schema = &schema;
+	assert_int_equal(valid ? JSO_SUCCESS : JSO_FAILURE,
+			jso_parse_cstr(instance_json, strlen(instance_json), &options, &instance));
+	jso_value_clear(&instance);
+	jso_schema_clear(&schema);
+}
+
+/* A test for each keyword next to $ref when $ref fails and when the keyword fails. */
+static void test_jso_schema_validation_ref_siblings_matrix(void **state)
+{
+	(void) state; /* unused */
+
+	static const struct {
+		const char *target;
+		const char *keyword;
+		const char *valid;
+		const char *ref_invalid;
+		const char *keyword_invalid;
+	} cases[] = {
+		{ "{\"minLength\":2}", "\"type\":\"string\"", "\"ab\"", "\"a\"", "1" },
+		{ "{\"maximum\":10}", "\"allOf\":[{\"minimum\":5}]", "7", "20", "1" },
+		{ "{\"maximum\":10}", "\"anyOf\":[{\"minimum\":5},{\"multipleOf\":2}]", "6", "20", "3" },
+		{ "{\"maximum\":10}", "\"oneOf\":[{\"minimum\":5},{\"multipleOf\":2}]", "7", "21", "3" },
+		{ "{\"multipleOf\":2}", "\"not\":{\"minimum\":5}", "4", "3", "6" },
+		{ "{\"multipleOf\":2}", "\"if\":{\"minimum\":5},\"then\":{\"maximum\":8}", "6", "7", "10" },
+		{ "{\"items\":{\"type\":\"integer\"}}", "\"maxItems\":1", "[1]", "[\"a\"]", "[1,2]" },
+		{ "{\"properties\":{\"a\":{\"type\":\"integer\"}}}", "\"required\":[\"a\"]", "{\"a\":1}",
+				"{\"a\":\"x\"}", "{\"b\":1}" },
+	};
+	static const char *drafts[] = {
+		"http://json-schema.org/draft-07/schema#",
+		"https://json-schema.org/draft/2019-09/schema",
+	};
+
+	for (size_t d = 0; d < 2; d++) {
+		for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+			char schema[512];
+			snprintf(schema, sizeof(schema),
+					"{\"$schema\":\"%s\",\"definitions\":{\"r\":%s},\"$ref\":\"#/definitions/"
+					"r\",%s}",
+					drafts[d], cases[i].target, cases[i].keyword);
+			check_valid(schema, cases[i].valid, true);
+			check_valid(schema, cases[i].ref_invalid, false);
+			// the keyword is ignored before draft 2019-09
+			check_valid(schema, cases[i].keyword_invalid, d == 0);
+		}
+	}
 }
 
 /* A test for boolean schemas of pattern properties. */
@@ -391,6 +479,8 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_error_type_any),
 		cmocka_unit_test(test_jso_schema_validation_array_composition),
 		cmocka_unit_test(test_jso_schema_validation_ref_siblings),
+		cmocka_unit_test(test_jso_schema_validation_ref_siblings_2019),
+		cmocka_unit_test(test_jso_schema_validation_ref_siblings_matrix),
 		cmocka_unit_test(test_jso_schema_validation_pattern_properties_boolean),
 		cmocka_unit_test(test_jso_schema_validation_ref_base_uri),
 		cmocka_unit_test(test_jso_schema_validation_ref_base_uri_host),

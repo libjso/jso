@@ -213,7 +213,6 @@ schema	ref.json	escaped pointer ref	tilde invalid
 schema	ref.json	escaped pointer ref	tilde valid
 schema	ref.json	fragment within remote ref	remote fragment invalid
 schema	ref.json	fragment within remote ref	remote fragment valid
-wrong	ref.json	ref applies alongside sibling keywords	ref valid, maxItems invalid
 wrong	ref.json	ref creates new scope when adjacent to keywords	referenced subschema doesn't see annotations from properties
 schema	ref.json	ref within remote ref	ref within ref invalid
 schema	ref.json	ref within remote ref	ref within ref valid

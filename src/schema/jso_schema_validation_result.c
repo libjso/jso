@@ -57,8 +57,12 @@ jso_rc jso_schema_validation_result_propagate(
 		JSO_ASSERT_EQ(pos->position_type, JSO_SCHEMA_VALIDATION_POSITION_COMPOSED);
 		switch (pos->composition_type) {
 			case JSO_SCHEMA_VALIDATION_COMPOSITION_REF:
-				jso_schema_validation_result_set_parent_result(parent_pos, pos->validation_result);
-				should_propagate_errors = pos->validation_result != JSO_SCHEMA_VALIDATION_VALID;
+			case JSO_SCHEMA_VALIDATION_COMPOSITION_ALL:
+				if (pos->validation_result != JSO_SCHEMA_VALIDATION_VALID) {
+					jso_schema_validation_result_set_parent_result(
+							parent_pos, pos->validation_result);
+					should_propagate_errors = true;
+				}
 				break;
 
 			case JSO_SCHEMA_VALIDATION_COMPOSITION_TYPE_ANY:
@@ -84,14 +88,6 @@ jso_rc jso_schema_validation_result_propagate(
 					}
 				} else {
 					parent_pos->type_valid = true;
-				}
-				break;
-
-			case JSO_SCHEMA_VALIDATION_COMPOSITION_ALL:
-				if (pos->validation_result != JSO_SCHEMA_VALIDATION_VALID) {
-					jso_schema_validation_result_set_parent_result(
-							parent_pos, pos->validation_result);
-					should_propagate_errors = true;
 				}
 				break;
 
