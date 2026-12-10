@@ -83,7 +83,11 @@ JSO_API jso_rc jso_parse_io(jso_io *io, const jso_parser_options *options, jso_v
 		rc = JSO_FAILURE;
 	}
 
-	if (parser.schema != NULL && jso_schema_error_is_set(parser.schema)) {
+	/* a parsing error takes precedence over a schema error */
+	bool parsing_failed = rc == JSO_FAILURE && JSO_TYPE(parser.result) == JSO_TYPE_ERROR
+			&& (JSO_EVAL(parser.result) == NULL
+					|| JSO_EVAL(parser.result)->type != JSO_ERROR_SCHEMA);
+	if (!parsing_failed && parser.schema != NULL && jso_schema_error_is_set(parser.schema)) {
 		jso_value_clear(&parser.result);
 		JSO_VALUE_SET_ERROR_P(result, jso_error_new_from_schema(parser.schema));
 		rc = JSO_FAILURE;

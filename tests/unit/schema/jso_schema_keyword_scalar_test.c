@@ -105,6 +105,7 @@ static void test_jso_schema_keyword_get_any_when_success(void **state)
 	jso_schema_keyword keyword;
 
 	jso_schema_init(&schema);
+	JSO_VALUE_SET_NULL(val);
 
 	expect_function_call(__wrap_jso_schema_data_get_value_fast);
 	expect_value(__wrap_jso_schema_data_get_value_fast, schema, &schema);

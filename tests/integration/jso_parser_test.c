@@ -95,11 +95,25 @@ static void test_jso_parser_parse_cstr_nested_object(void **state)
 	jso_value_clear(&result);
 }
 
+/* A test for freeing an error that has no schema error. */
+static void test_jso_parser_error_without_schema_error(void **state)
+{
+	(void) state; /* unused */
+
+	jso_value result;
+	jso_parser_options options = { .max_depth = 1000 };
+
+	assert_int_equal(JSO_FAILURE, jso_parse_cstr("[1,", 3, &options, &result));
+	assert_int_equal(JSO_TYPE_ERROR, JSO_TYPE(result));
+	jso_value_clear(&result);
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test(test_jso_parser_parse_cstr_simple_object),
 		cmocka_unit_test(test_jso_parser_parse_cstr_nested_object),
+		cmocka_unit_test(test_jso_parser_error_without_schema_error),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

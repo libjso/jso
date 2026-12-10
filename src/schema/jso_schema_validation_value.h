@@ -46,4 +46,11 @@ static jso_bool inline jso_schema_value_is_type_of(
 			|| JSO_SCHEMA_VALUE_TYPE_P(value) == JSO_SCHEMA_VALUE_TYPE_MIXED;
 }
 
+/* Keywords next to $ref are ignored before draft 2019-09. */
+static inline jso_bool jso_schema_value_is_ref_only(jso_schema *schema, jso_schema_value *value)
+{
+	return JSO_SCHEMA_VALUE_REF_P(value) != NULL
+			&& schema->version < JSO_SCHEMA_VERSION_DRAFT_2019_09;
+}
+
 #endif /* JSO_SCHEMA_VALIDATION_VALUE_H */
