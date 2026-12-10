@@ -139,6 +139,7 @@ jso_schema_validation_result jso_schema_validation_object_key(jso_schema_validat
 					return JSO_SCHEMA_VALIDATION_ERROR;
 				}
 			}
+			jso_schema_validation_result_propagate_ref_loop(key_pos);
 		}
 
 		bool property_names_invalid = top_pos->validation_result != JSO_SCHEMA_VALIDATION_VALID;
@@ -239,6 +240,7 @@ jso_schema_validation_result jso_schema_validation_object_dependency_schema(
 	// such property so check that first.
 	if (!jso_virt_object_has_str_key(jso_virt_value_object(instance), pos->dependency_key)) {
 		jso_schema_validation_set_final_result(pos, JSO_SCHEMA_VALIDATION_VALID);
+		pos->ref_loop_ignored = 1;
 		jso_schema_reset_error(schema);
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
@@ -266,6 +268,7 @@ jso_schema_validation_result jso_schema_validation_object_value(jso_schema *sche
 	if (pos->dependency_key != NULL) {
 		if (!jso_virt_object_has_str_key(jso_virt_value_object(instance), pos->dependency_key)) {
 			jso_schema_validation_set_final_result(pos, JSO_SCHEMA_VALIDATION_VALID);
+			pos->ref_loop_ignored = 1;
 			jso_schema_reset_error(schema);
 			return JSO_SCHEMA_VALIDATION_VALID;
 		}

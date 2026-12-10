@@ -72,8 +72,11 @@ jso_rc jso_schema_reference_resolve(jso_schema_reference *ref, jso_schema_uri *b
 	jso_schema *schema = ref->schema;
 	jso_string *uri_str = JSO_SCHEMA_URI_STR(ref->uri);
 	if (jso_ht_get(&schema->uri_deref_cache, uri_str, &result) == JSO_SUCCESS) {
-		JSO_ASSERT_EQ(JSO_TYPE_SCHEMA_VALUE, JSO_TYPE_P(result));
-		ref->result = JSO_SVVAL_P(result);
+		// null is set while the target is parsed so the reference is resolved in validation
+		if (JSO_TYPE_P(result) != JSO_TYPE_NULL) {
+			JSO_ASSERT_EQ(JSO_TYPE_SCHEMA_VALUE, JSO_TYPE_P(result));
+			ref->result = JSO_SVVAL_P(result);
+		}
 		return JSO_SUCCESS;
 	}
 
@@ -86,13 +89,10 @@ jso_rc jso_schema_reference_resolve(jso_schema_reference *ref, jso_schema_uri *b
 
 	ssize_t frag_start = JSO_SCHEMA_URI_FRAGMENT_START(ref->uri);
 	// if fragment is not set or fragment is the last character of URI, use schema root value
+	// if the root value is not parsed yet, the reference is resolved in validation
 	if (frag_start < 0 || frag_start + 1 == JSO_STRING_LEN(uri_str)) {
-		if (root_value == NULL) {
-			jso_schema_error_format(schema, JSO_SCHEMA_ERROR_REFERENCE_RECURSIVE,
-					"Recursive references are not allowed for $ref");
-			return JSO_FAILURE;
-		}
 		ref->result = root_value;
+		return JSO_SUCCESS;
 	}
 
 	jso_string *jp_str = jso_string_substring(
@@ -133,20 +133,31 @@ jso_rc jso_schema_reference_resolve(jso_schema_reference *ref, jso_schema_uri *b
 		return JSO_FAILURE;
 	}
 
-	jso_schema_value *ref_schema_value = jso_schema_value_parse(schema, result, ref->parent);
-	if (ref_schema_value == NULL) {
-		return JSO_FAILURE;
-	}
-
-	jso_string *key = jso_string_copy(uri_str);
+	// mark the target as being parsed so a reference to it from the target is not followed
 	jso_value ref_value;
-	JSO_VALUE_SET_SCHEMA_VALUE(ref_value, ref_schema_value);
+	JSO_VALUE_SET_NULL(ref_value);
+	jso_string *key = jso_string_copy(uri_str);
 	if (jso_ht_set(&schema->uri_deref_cache, key, &ref_value, true) == JSO_FAILURE) {
 		jso_string_free(key);
 		jso_schema_error_format(schema, JSO_SCHEMA_ERROR_REFERENCE_ALLOC,
 				"Reference cache entry allocation failed");
 		return JSO_FAILURE;
 	}
+
+	jso_schema_value *ref_schema_value = jso_schema_value_parse(schema, result, ref->parent);
+	if (ref_schema_value == NULL) {
+		return JSO_FAILURE;
+	}
+
+	// the entry is looked up again because the parsing could have moved it
+	jso_value *cached;
+	if (jso_ht_get(&schema->uri_deref_cache, uri_str, &cached) == JSO_FAILURE) {
+		jso_schema_value_free(ref_schema_value);
+		jso_schema_error_format(
+				schema, JSO_SCHEMA_ERROR_REFERENCE_RESOLVE, "Reference cache entry not found");
+		return JSO_FAILURE;
+	}
+	JSO_VALUE_SET_SCHEMA_VALUE_P(cached, ref_schema_value);
 
 	ref->result = ref_schema_value;
 

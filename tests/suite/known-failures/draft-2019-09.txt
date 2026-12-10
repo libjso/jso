@@ -109,8 +109,6 @@ schema	id.json	remote HTTP ref with nested absolute ref	number is invalid
 schema	id.json	remote HTTP ref with nested absolute ref	string is valid
 schema	id.json	retrieved nested refs resolve relative to their URI not $id	number is invalid
 schema	id.json	retrieved nested refs resolve relative to their URI not $id	string is valid
-schema	id.json	simple URN base URI with $ref via the URN	invalid under the URN IDed schema
-schema	id.json	simple URN base URI with $ref via the URN	valid under the URN IDed schema
 schema	id.json	simple base URI using an arbitrary URI scheme with $ref to that URI	invalid under the arbitrary scheme IDed schema
 schema	id.json	simple base URI using an arbitrary URI scheme with $ref to that URI	valid under the arbitrary scheme IDed schema
 schema	id.json	simple tag URI base URI with $ref via the tag URI	invalid under the tag URI IDed schema
@@ -178,10 +176,6 @@ schema	ref.json	remote ref	remote ref invalid
 schema	ref.json	remote ref	remote ref valid
 schema	ref.json	remote ref with ref to defs	invalid
 schema	ref.json	remote ref with ref to defs	valid
-schema	ref.json	root pointer ref	match
-schema	ref.json	root pointer ref	mismatch
-schema	ref.json	root pointer ref	recursive match
-schema	ref.json	root pointer ref	recursive mismatch
 schema	ref.json	root ref in remote ref	null is valid
 schema	ref.json	root ref in remote ref	object is invalid
 schema	ref.json	root ref in remote ref	string is valid
@@ -228,13 +222,9 @@ wrong	unevaluatedProperties.json	nested unevaluatedProperties, outer true, inner
 wrong	unevaluatedProperties.json	nested unevaluatedProperties, outer true, inner false, properties outside	with no nested unevaluated properties
 nostream	unevaluatedProperties.json	non-object instances are valid	ignores floats
 wrong	unevaluatedProperties.json	property is evaluated in an uncle schema to unevaluatedProperties	uncle keyword evaluation is not significant
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Deep nested is valid
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Empty is valid
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Nested is valid
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Single is valid
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Unevaluated on 1st level is invalid
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Unevaluated on 2nd level is invalid
-schema	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Unevaluated on 3rd level is invalid
+wrong	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Unevaluated on 1st level is invalid
+wrong	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Unevaluated on 2nd level is invalid
+wrong	unevaluatedProperties.json	unevaluatedProperties + single cyclic ref	Unevaluated on 3rd level is invalid
 wrong	unevaluatedProperties.json	unevaluatedProperties before $ref	with unevaluated properties
 wrong	unevaluatedProperties.json	unevaluatedProperties can see annotations from if without then and else	invalid in case if is evaluated
 wrong	unevaluatedProperties.json	unevaluatedProperties can't see inside cousins	always fails

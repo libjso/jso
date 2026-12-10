@@ -47,8 +47,6 @@ schema	id-legacy.json	remote HTTP ref with different id	number is invalid
 schema	id-legacy.json	remote HTTP ref with different id	string is valid
 schema	id-legacy.json	remote HTTP ref with nested absolute ref (id)	number is invalid
 schema	id-legacy.json	remote HTTP ref with nested absolute ref (id)	string is valid
-schema	id-legacy.json	simple URN base URI with $ref via the URN (id)	invalid under the URN IDed schema
-schema	id-legacy.json	simple URN base URI with $ref via the URN (id)	valid under the URN IDed schema
 schema	id-legacy.json	simple base URI using an arbitrary URI scheme with $ref to that URI (id)	invalid under the arbitrary scheme IDed schema
 schema	id-legacy.json	simple base URI using an arbitrary URI scheme with $ref to that URI (id)	valid under the arbitrary scheme IDed schema
 schema	id-legacy.json	simple tag URI base URI with $ref via the tag URI (id)	invalid under the tag URI IDed schema
@@ -102,10 +100,6 @@ schema	ref.json	Recursive references between schemas	invalid tree
 schema	ref.json	Recursive references between schemas	valid tree
 schema	ref.json	remote ref	remote ref invalid
 schema	ref.json	remote ref	remote ref valid
-schema	ref.json	root pointer ref	match
-schema	ref.json	root pointer ref	mismatch
-schema	ref.json	root pointer ref	recursive match
-schema	ref.json	root pointer ref	recursive mismatch
 nostream	type.json	number type matches numbers	a float with zero fractional part is a number
 nostream	uniqueItems.json	uniqueItems validation	numbers are unique if mathematically unequal
 nostream	uniqueItems.json	uniqueItems=false validation	numbers are unique if mathematically unequal

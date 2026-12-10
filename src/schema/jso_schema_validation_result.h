@@ -31,6 +31,10 @@
 
 #include "../jso_schema.h"
 
+/* Pass a reference loop that applies to the parent. Called for every position of a layer, after its
+ * subschema positions and also when its value is not validated. */
+void jso_schema_validation_result_propagate_ref_loop(jso_schema_validation_position *pos);
+
 jso_rc jso_schema_validation_result_propagate(
 		jso_schema *schema, jso_schema_validation_position *pos);
 

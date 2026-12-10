@@ -34,6 +34,28 @@ static void jso_schema_validation_result_set_parent_result(
 	jso_schema_validation_set_result(parent_pos, result, parent_pos->dependency_key == NULL);
 }
 
+void jso_schema_validation_result_propagate_ref_loop(jso_schema_validation_position *pos)
+{
+	// a loop in then or else applies only if the if result selects it
+	pos->ref_loop = !pos->ref_loop_ignored
+			&& (pos->ref_loop_found || pos->ref_loop
+					|| (pos->cond_if_validated
+							&& (pos->cond_if_valid ? pos->cond_then_loop : pos->cond_else_loop)));
+	jso_schema_validation_position *parent_pos = pos->parent;
+	if (!pos->ref_loop || parent_pos == NULL) {
+		return;
+	}
+	if (pos->position_type == JSO_SCHEMA_VALIDATION_POSITION_COMPOSED
+			&& pos->composition_type == JSO_SCHEMA_VALIDATION_COMPOSITION_THEN) {
+		parent_pos->cond_then_loop = 1;
+	} else if (pos->position_type == JSO_SCHEMA_VALIDATION_POSITION_COMPOSED
+			&& pos->composition_type == JSO_SCHEMA_VALIDATION_COMPOSITION_ELSE) {
+		parent_pos->cond_else_loop = 1;
+	} else {
+		parent_pos->ref_loop = 1;
+	}
+}
+
 jso_rc jso_schema_validation_result_propagate(
 		jso_schema *schema, jso_schema_validation_position *pos)
 {

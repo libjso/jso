@@ -412,6 +412,110 @@ static void test_jso_schema_validation_contains_conditional(void **state)
 	check(schema, "[1,2]", "Array does not contain item that validate against contains schema");
 }
 
+/* A test for a schema that refers to itself for a nested value. */
+static void test_jso_schema_validation_ref_recursive(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema
+			= JSO_TEST_SCHEMA("\"required\":[\"v\"],\"properties\":{\"child\":{\"$ref\":\"#\"}}");
+
+	check(schema, "{\"v\":1,\"child\":{\"v\":2,\"child\":{\"v\":3}}}", NULL);
+	check(schema, "{\"v\":1,\"child\":{\"v\":2,\"child\":{}}}",
+			"Object does not have required property with key v");
+
+	schema = JSO_TEST_SCHEMA("\"definitions\":{\"node\":{\"type\":\"array\","
+							 "\"items\":{\"$ref\":\"#/definitions/node\"}}},"
+							 "\"$ref\":\"#/definitions/node\"");
+	check(schema, "[[],[[]]]", NULL);
+	check(schema, "[[],[1]]", "Invalid validation type, expected array but received int");
+}
+
+/* Check that validating the instance reaches a reference loop, after parsing and during parsing. */
+static void check_ref_loop(const char *schema_json, const char *instance_json)
+{
+	jso_schema schema;
+	jso_value instance;
+	jso_parser_options options = { .max_depth = 1000 };
+
+	parse_schema(&schema, schema_json);
+	assert_int_equal(
+			JSO_SUCCESS, jso_parse_cstr(instance_json, strlen(instance_json), &options, &instance));
+	assert_int_equal(JSO_SCHEMA_VALIDATION_ERROR, jso_schema_validate(&schema, &instance));
+	assert_int_equal(JSO_SCHEMA_ERROR_REFERENCE_RECURSIVE, JSO_SCHEMA_ERROR_TYPE(&schema));
+	jso_value_clear(&instance);
+	jso_schema_clear_error(&schema);
+
+	options.schema = &schema;
+	assert_int_equal(
+			JSO_FAILURE, jso_parse_cstr(instance_json, strlen(instance_json), &options, &instance));
+	assert_int_equal(JSO_TYPE_ERROR, JSO_TYPE(instance));
+	assert_int_equal(JSO_ERROR_SCHEMA, JSO_EVAL(instance)->type);
+	assert_string_equal("Reference loop does not validate any value",
+			JSO_EVAL(instance)->schema_error->message);
+	jso_value_clear(&instance);
+	jso_schema_clear(&schema);
+}
+
+/* A test for references that apply a schema again to the same value. */
+static void test_jso_schema_validation_ref_loop(void **state)
+{
+	(void) state; /* unused */
+
+	check_ref_loop(JSO_TEST_SCHEMA("\"$ref\":\"#\""), "1");
+	check_ref_loop(JSO_TEST_SCHEMA("\"definitions\":{\"a\":{\"$ref\":\"#/definitions/b\"},"
+								   "\"b\":{\"$ref\":\"#/definitions/a\"}},"
+								   "\"$ref\":\"#/definitions/a\""),
+			"1");
+	check_ref_loop(JSO_TEST_SCHEMA("\"anyOf\":[{\"type\":\"integer\"},{\"$ref\":\"#\"}]"), "1");
+	check_ref_loop(JSO_TEST_SCHEMA("\"not\":{\"$ref\":\"#\"}"), "1");
+	check_ref_loop(
+			JSO_TEST_SCHEMA("\"properties\":{\"a\":{\"$ref\":\"#/properties/a\"}}"), "{\"a\":[1]}");
+	check_ref_loop(JSO_TEST_SCHEMA("\"if\":true,\"then\":{\"$ref\":\"#\"}"), "1");
+	check_ref_loop(JSO_TEST_SCHEMA("\"if\":false,\"else\":{\"$ref\":\"#\"}"), "1");
+	check_ref_loop(JSO_TEST_SCHEMA("\"type\":\"object\",\"dependencies\":{\"x\":{\"$ref\":\"#\"}}"),
+			"{\"x\":1}");
+	check_ref_loop(JSO_TEST_SCHEMA("\"contains\":{\"$ref\":\"#/contains\"}"), "[1]");
+	check_ref_loop(
+			JSO_TEST_SCHEMA("\"contains\":{\"contains\":{\"$ref\":\"#/contains/contains\"}}"),
+			"[[1]]");
+	const char *contains = JSO_TEST_SCHEMA("\"contains\":{\"if\":{\"type\":\"string\"},"
+										   "\"then\":{\"$ref\":\"#/contains\"},\"else\":false}");
+	check_ref_loop(contains, "[\"a\",1]");
+	check_ref_loop(contains, "[1,\"a\"]");
+	check_ref_loop(JSO_TEST_SCHEMA("\"propertyNames\":{\"anyOf\":[{\"$ref\":\"#/propertyNames\"},"
+								   "{\"type\":\"string\"}]}"),
+			"{\"a\":1}");
+}
+
+/* A test for reference loops in subschemas that do not apply to the value. */
+static void test_jso_schema_validation_ref_loop_not_applied(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema = JSO_TEST_SCHEMA(
+			"\"if\":false,\"then\":{\"$ref\":\"#\"},\"else\":{\"type\":\"integer\"}");
+	check(schema, "42", NULL);
+	check(schema, "\"a\"", "Invalid validation type, expected int or double but received string");
+	check(JSO_TEST_SCHEMA("\"if\":true,\"then\":{\"type\":\"integer\"},\"else\":{\"$ref\":\"#\"}"),
+			"42", NULL);
+	check(JSO_TEST_SCHEMA("\"then\":{\"$ref\":\"#\"}"), "42", NULL);
+	schema = JSO_TEST_SCHEMA(
+			"\"type\":\"object\",\"dependencies\":{\"x\":{\"$ref\":\"#\"}},\"required\":[\"y\"]");
+	check(schema, "{\"y\":1}", NULL);
+	check(schema, "{}", "Object does not have required property with key y");
+	check(JSO_TEST_SCHEMA("\"type\":\"object\",\"dependencies\":{\"x\":{\"if\":true,"
+						  "\"then\":{\"$ref\":\"#\"}}}"),
+			"{}", NULL);
+	check(JSO_TEST_SCHEMA("\"contains\":{\"if\":{\"type\":\"string\"},"
+						  "\"then\":{\"$ref\":\"#/contains\"},\"else\":false}"),
+			"[1,2]", "Array does not contain item that validate against contains schema");
+	check(JSO_TEST_SCHEMA(
+				  "\"definitions\":{\"a\":{\"type\":\"integer\"}},"
+				  "\"allOf\":[{\"$ref\":\"#/definitions/a\"},{\"$ref\":\"#/definitions/a\"}]"),
+			"1", NULL);
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -433,6 +537,9 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_ref_not_schema),
 		cmocka_unit_test(test_jso_schema_validation_stack_growth),
 		cmocka_unit_test(test_jso_schema_validation_contains_conditional),
+		cmocka_unit_test(test_jso_schema_validation_ref_recursive),
+		cmocka_unit_test(test_jso_schema_validation_ref_loop),
+		cmocka_unit_test(test_jso_schema_validation_ref_loop_not_applied),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);

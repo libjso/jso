@@ -30,6 +30,8 @@
 #include "jso_schema_validation_stream.h"
 #include "jso_schema_validation_value.h"
 
+#include "jso_schema_error.h"
+
 #include "../jso.h"
 
 JSO_API void jso_schema_validation_stream_clear(jso_schema_validation_stream *stream)
@@ -285,6 +287,7 @@ JSO_API jso_rc jso_schema_validation_stream_value(
 				return JSO_FAILURE;
 			}
 		}
+		jso_schema_validation_result_propagate_ref_loop(pos);
 		if (jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
 			return JSO_FAILURE;
 		}
@@ -292,7 +295,12 @@ JSO_API jso_rc jso_schema_validation_stream_value(
 	// The root layer is done so report the error before its positions are cleared.
 	if (stack->last_separator == NULL) {
 		pos = jso_schema_validation_stack_root_position(stack);
-		if (pos->validation_result == JSO_SCHEMA_VALIDATION_INVALID
+		// the error is reported like an invalid result so the parser completes the value
+		if (pos->ref_loop) {
+			jso_schema_error_format(schema, JSO_SCHEMA_ERROR_REFERENCE_RECURSIVE,
+					"Reference loop does not validate any value");
+			pos->validation_result = JSO_SCHEMA_VALIDATION_ERROR;
+		} else if (pos->validation_result == JSO_SCHEMA_VALIDATION_INVALID
 				&& jso_schema_validation_position_report_error(schema, pos) == JSO_FAILURE) {
 			return JSO_FAILURE;
 		}

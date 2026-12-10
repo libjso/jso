@@ -217,6 +217,7 @@ jso_schema_validation_result jso_schema_validation_array_value(jso_schema *schem
 						return JSO_SCHEMA_VALIDATION_ERROR;
 					}
 				}
+				jso_schema_validation_result_propagate_ref_loop(contains_pos);
 			}
 
 			contains_item = top_pos->validation_result == JSO_SCHEMA_VALIDATION_VALID;

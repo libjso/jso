@@ -83,8 +83,6 @@ schema	id.json	base URI change	base URI change ref invalid
 schema	id.json	base URI change	base URI change ref valid
 schema	id.json	retrieved nested refs resolve relative to their URI not $id	number is invalid
 schema	id.json	retrieved nested refs resolve relative to their URI not $id	string is valid
-schema	id.json	simple URN base URI with $ref via the URN	invalid under the URN IDed schema
-schema	id.json	simple URN base URI with $ref via the URN	valid under the URN IDed schema
 schema	id.json	simple base URI using an arbitrary URI scheme with $ref to that URI	invalid under the arbitrary scheme IDed schema
 schema	id.json	simple base URI using an arbitrary URI scheme with $ref to that URI	valid under the arbitrary scheme IDed schema
 schema	id.json	simple tag URI base URI with $ref via the tag URI	invalid under the tag URI IDed schema
@@ -138,10 +136,6 @@ schema	ref.json	Recursive references between schemas	invalid tree
 schema	ref.json	Recursive references between schemas	valid tree
 schema	ref.json	remote ref	remote ref invalid
 schema	ref.json	remote ref	remote ref valid
-schema	ref.json	root pointer ref	match
-schema	ref.json	root pointer ref	mismatch
-schema	ref.json	root pointer ref	recursive match
-schema	ref.json	root pointer ref	recursive mismatch
 nostream	type.json	integer type matches integers (6)	a float with zero fractional part is an integer
 nostream	type.json	number type matches numbers	a float with zero fractional part is a number
 nostream	uniqueItems.json	uniqueItems validation	numbers are unique if mathematically unequal

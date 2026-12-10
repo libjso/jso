@@ -1349,8 +1349,18 @@ struct _jso_schema_validation_position {
 	jso_uint32 cond_else_valid : 1;
 	/** info whether the else conditional has been validated */
 	jso_uint32 cond_else_validated : 1;
+	/** whether the reference of this position applies its schema again to the same value */
+	jso_uint32 ref_loop_found : 1;
+	/** whether this position or its subschemas have a reference loop that applies */
+	jso_uint32 ref_loop : 1;
+	/** whether the subschema of this position does not apply, like a dependency without its key */
+	jso_uint32 ref_loop_ignored : 1;
+	/** whether the then subschema has a reference loop */
+	jso_uint32 cond_then_loop : 1;
+	/** whether the else subschema has a reference loop */
+	jso_uint32 cond_else_loop : 1;
 	/** reserved for other flags */
-	jso_uint32 reserved : 23;
+	jso_uint32 reserved : 18;
 	/** the position stack depth */
 	jso_uint32 depth;
 };

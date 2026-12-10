@@ -346,6 +346,10 @@ void jso_schema_validation_stack_layer_reset_positions(jso_schema_validation_sta
 		pos->cond_then_validated = 0;
 		pos->cond_else_valid = 0;
 		pos->cond_else_validated = 0;
+		pos->ref_loop = 0;
+		pos->ref_loop_ignored = 0;
+		pos->cond_then_loop = 0;
+		pos->cond_else_loop = 0;
 
 		// Clear any errors when resetting positions
 		if (pos->errors != NULL) {
