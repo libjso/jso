@@ -399,6 +399,19 @@ static void test_jso_schema_validation_stack_growth(void **state)
 	check(schema, "\"a\"", "Invalid validation type, expected int or double but received string");
 }
 
+/* A test for contains with if, then and else for each item. */
+static void test_jso_schema_validation_contains_conditional(void **state)
+{
+	(void) state; /* unused */
+
+	const char *schema = JSO_TEST_SCHEMA(
+			"\"contains\":{\"if\":{\"type\":\"string\"},\"then\":true,\"else\":false}");
+
+	check(schema, "[\"a\",1]", NULL);
+	check(schema, "[1,\"a\"]", NULL);
+	check(schema, "[1,2]", "Array does not contain item that validate against contains schema");
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -419,6 +432,7 @@ int main(void)
 		cmocka_unit_test(test_jso_schema_validation_ref_network_path),
 		cmocka_unit_test(test_jso_schema_validation_ref_not_schema),
 		cmocka_unit_test(test_jso_schema_validation_stack_growth),
+		cmocka_unit_test(test_jso_schema_validation_contains_conditional),
 	};
 
 	return cmocka_run_group_tests(tests, NULL, NULL);
