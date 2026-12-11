@@ -27,6 +27,7 @@
 #include "jso_schema_validation_result.h"
 #include "jso_schema_validation_stack.h"
 #include "jso_schema_validation_string.h"
+#include "jso_schema_validation_value.h"
 
 #include "jso_schema_error.h"
 #include "jso_schema_keyword.h"
@@ -81,12 +82,12 @@ jso_rc jso_schema_validation_object_dependencies(
 jso_schema_validation_result jso_schema_validation_object_key(jso_schema_validation_stack *stack,
 		jso_schema_validation_position *pos, jso_virt_string *key)
 {
-	if (pos->is_final_validation_result) {
+	jso_schema *schema = stack->root_schema;
+	jso_schema_value *value = pos->current_value;
+	if (pos->is_final_validation_result || jso_schema_value_is_ref_only(schema, value)) {
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
 
-	jso_schema *schema = stack->root_schema;
-	jso_schema_value *value = pos->current_value;
 	JSO_ASSERT_EQ(JSO_SCHEMA_VALUE_TYPE_OBJECT, JSO_SCHEMA_VALUE_TYPE_P(value));
 	jso_schema_value_object *objval = JSO_SCHEMA_VALUE_DATA_OBJ_P(value);
 
@@ -138,6 +139,7 @@ jso_schema_validation_result jso_schema_validation_object_key(jso_schema_validat
 					return JSO_SCHEMA_VALIDATION_ERROR;
 				}
 			}
+			jso_schema_validation_result_propagate_ref_loop(key_pos);
 		}
 
 		bool property_names_invalid = top_pos->validation_result != JSO_SCHEMA_VALIDATION_VALID;
@@ -238,6 +240,7 @@ jso_schema_validation_result jso_schema_validation_object_dependency_schema(
 	// such property so check that first.
 	if (!jso_virt_object_has_str_key(jso_virt_value_object(instance), pos->dependency_key)) {
 		jso_schema_validation_set_final_result(pos, JSO_SCHEMA_VALIDATION_VALID);
+		pos->ref_loop_ignored = 1;
 		jso_schema_reset_error(schema);
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
@@ -265,6 +268,7 @@ jso_schema_validation_result jso_schema_validation_object_value(jso_schema *sche
 	if (pos->dependency_key != NULL) {
 		if (!jso_virt_object_has_str_key(jso_virt_value_object(instance), pos->dependency_key)) {
 			jso_schema_validation_set_final_result(pos, JSO_SCHEMA_VALIDATION_VALID);
+			pos->ref_loop_ignored = 1;
 			jso_schema_reset_error(schema);
 			return JSO_SCHEMA_VALIDATION_VALID;
 		}

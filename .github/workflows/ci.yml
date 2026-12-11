@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Install dependencies
         run: |
@@ -46,3 +48,48 @@ jobs:
 
       - name: Format check
         run: make format-check CLANG_FORMAT=clang-format-19
+
+  sanitizers:
+    name: Linux ${{ matrix.cc }} ASan and UBSan
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+      CFLAGS: -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+      LDFLAGS: -fsanitize=address,undefined
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            autoconf \
+            automake \
+            libtool \
+            gcc \
+            clang \
+            make \
+            libcmocka-dev \
+            bison \
+            re2c \
+            libpcre2-dev
+
+      - name: Run autogen.sh
+        run: ./autogen.sh
+
+      - name: Configure
+        run: ./configure
+
+      - name: Build
+        run: make -j$(nproc)
+
+      - name: Run tests
+        run: make check

@@ -62,7 +62,8 @@ jso_schema_validation_result jso_schema_validation_array_start(
 	JSO_ASSERT_EQ(JSO_SCHEMA_VALUE_TYPE_ARRAY, JSO_SCHEMA_VALUE_TYPE_P(value));
 	jso_schema_value_array *arrval = JSO_SCHEMA_VALUE_DATA_ARR_P(value);
 
-	if (pos->is_final_validation_result) {
+	if (pos->is_final_validation_result
+			|| jso_schema_value_is_ref_only(stack->root_schema, value)) {
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
 
@@ -89,7 +90,8 @@ jso_schema_validation_result jso_schema_validation_array_append(
 	JSO_ASSERT_EQ(JSO_SCHEMA_VALUE_TYPE_ARRAY, JSO_SCHEMA_VALUE_TYPE_P(value));
 	jso_schema_value_array *arrval = JSO_SCHEMA_VALUE_DATA_ARR_P(value);
 
-	if (pos->is_final_validation_result) {
+	if (pos->is_final_validation_result
+			|| jso_schema_value_is_ref_only(stack->root_schema, value)) {
 		return JSO_SCHEMA_VALIDATION_VALID;
 	}
 
@@ -215,6 +217,7 @@ jso_schema_validation_result jso_schema_validation_array_value(jso_schema *schem
 						return JSO_SCHEMA_VALIDATION_ERROR;
 					}
 				}
+				jso_schema_validation_result_propagate_ref_loop(contains_pos);
 			}
 
 			contains_item = top_pos->validation_result == JSO_SCHEMA_VALIDATION_VALID;

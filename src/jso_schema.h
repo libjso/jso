@@ -453,8 +453,6 @@ typedef struct _jso_schema_keyword {
 #define JSO_SCHEMA_VALUE_COMMON_FIELDS() \
 	/** parent pointer */ \
 	jso_schema_value *parent; \
-	/** regural expression if used by patternProperties */ \
-	jso_re_code *re; \
 	/** id keyword */ \
 	jso_schema_keyword id; \
 	/** ref keyword */ \
@@ -691,6 +689,8 @@ struct _jso_schema_value {
 	jso_schema_uri base_uri;
 	/* reference */
 	jso_schema_reference *ref;
+	/** regular expression if used by patternProperties */
+	jso_re_code *re;
 };
 
 /**
@@ -843,7 +843,7 @@ struct _jso_schema_value {
  * @param _psv schema value pointer
  * @return The schema regular expression of type @ref jso_re_code.
  */
-#define JSO_SCHEMA_VALUE_REGEXP_P(_psv) JSO_SCHEMA_VALUE_DATA_COMMON_P(_psv)->re
+#define JSO_SCHEMA_VALUE_REGEXP_P(_psv) (_psv)->re
 
 /**
  * Get schema value regular expression for the supplied schema value.
@@ -851,7 +851,7 @@ struct _jso_schema_value {
  * @param _sv schema value
  * @return The schema regular expression of type @ref jso_re_code.
  */
-#define JSO_SCHEMA_VALUE_REGEXP(_sv) JSO_SCHEMA_VALUE_DATA_COMMON(_sv)->re
+#define JSO_SCHEMA_VALUE_REGEXP(_sv) (_sv).re
 
 /**
  * Get schema value type for the supplied schema value pointer.
@@ -1349,8 +1349,18 @@ struct _jso_schema_validation_position {
 	jso_uint32 cond_else_valid : 1;
 	/** info whether the else conditional has been validated */
 	jso_uint32 cond_else_validated : 1;
+	/** whether the reference of this position applies its schema again to the same value */
+	jso_uint32 ref_loop_found : 1;
+	/** whether this position or its subschemas have a reference loop that applies */
+	jso_uint32 ref_loop : 1;
+	/** whether the subschema of this position does not apply, like a dependency without its key */
+	jso_uint32 ref_loop_ignored : 1;
+	/** whether the then subschema has a reference loop */
+	jso_uint32 cond_then_loop : 1;
+	/** whether the else subschema has a reference loop */
+	jso_uint32 cond_else_loop : 1;
 	/** reserved for other flags */
-	jso_uint32 reserved : 23;
+	jso_uint32 reserved : 18;
 	/** the position stack depth */
 	jso_uint32 depth;
 };
@@ -1361,14 +1371,22 @@ struct _jso_schema_validation_position {
 typedef struct _jso_schema_validation_stack {
 	/** root schema */
 	jso_schema *root_schema;
-	/** validation positions */
-	jso_schema_validation_position *positions;
+	/** blocks of validation positions that keep their address when the stack grows */
+	jso_schema_validation_position **blocks;
+	/** number of allocated blocks */
+	size_t block_count;
+	/** number of blocks that fit in the blocks array */
+	size_t block_capacity;
+	/** number of positions in all allocated blocks */
+	size_t capacity;
+	/** mask of a position index in its block */
+	size_t block_mask;
+	/** number of positions in a block as a power of two */
+	jso_uint32 block_bits;
 	/** last separator position */
 	jso_schema_validation_position *last_separator;
 	/** the current stack depth */
 	jso_uint32 depth;
-	/** allocated capacity */
-	size_t capacity;
 	/** used stack size */
 	size_t size;
 	/** marked position in the stack - used for clearing not needed postions */

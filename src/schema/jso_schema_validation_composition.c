@@ -25,6 +25,7 @@
 #include "jso_schema_validation_stack.h"
 
 #include "jso_schema_array.h"
+#include "jso_schema_error.h"
 #include "jso_schema_reference.h"
 
 #include "../jso.h"
@@ -96,11 +97,25 @@ jso_schema_validation_result jso_schema_validation_composition_push(
 				return JSO_SCHEMA_VALIDATION_ERROR;
 			}
 			result = JSO_SCHEMA_REFERENCE_RESULT(ref);
-			JSO_ASSERT_NOT_NULL(result);
+			if (result == NULL) {
+				jso_schema_error_format(
+						schema, JSO_SCHEMA_ERROR_REFERENCE_RESOLVE, "Reference is not resolved");
+				return JSO_SCHEMA_VALIDATION_ERROR;
+			}
 		}
-		if (jso_schema_validation_stack_push_composed(
-					stack, result, pos, JSO_SCHEMA_VALIDATION_COMPOSITION_REF)
-				== NULL) {
+		// applying a schema again to the same value never ends so it is not applied, and the loop
+		// is an error only if the result of the position is used
+		for (jso_schema_validation_position *ancestor = pos;
+				ancestor != NULL && ancestor->depth == pos->depth; ancestor = ancestor->parent) {
+			if (ancestor->current_value == result) {
+				pos->ref_loop_found = 1;
+				break;
+			}
+		}
+		if (!pos->ref_loop_found
+				&& jso_schema_validation_stack_push_composed(
+						   stack, result, pos, JSO_SCHEMA_VALIDATION_COMPOSITION_REF)
+						== NULL) {
 			return JSO_SCHEMA_VALIDATION_ERROR;
 		}
 		if (JSO_SCHEMA_VALUE_FLAGS_P(current_value) | JSO_SCHEMA_VALUE_FLAG_REF_ONLY) {
