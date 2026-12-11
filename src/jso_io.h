@@ -86,7 +86,7 @@ typedef int (*jso_io_error_t)(jso_io *io);
  * @param io IO handle
  * @return @ref JSO_SUCCESS on success, otherwise @ref JSO_FAILURE.
  */
-typedef int (*jso_io_free_t)(jso_io *io);
+typedef jso_rc (*jso_io_free_t)(jso_io *io);
 
 /**
  * @brief IO structure.

@@ -23,6 +23,7 @@
 
 #include "jso_schema_validation_composition.h"
 #include "jso_schema_validation_stack.h"
+#include "jso_schema_validation_value.h"
 
 #include "jso_schema_array.h"
 #include "jso_schema_reference.h"
@@ -103,7 +104,8 @@ jso_schema_validation_result jso_schema_validation_composition_push(
 				== NULL) {
 			return JSO_SCHEMA_VALIDATION_ERROR;
 		}
-		if (JSO_SCHEMA_VALUE_FLAGS_P(current_value) | JSO_SCHEMA_VALUE_FLAG_REF_ONLY) {
+		if (jso_schema_value_is_ref_only(stack->root_schema, current_value)
+				|| (JSO_SCHEMA_VALUE_FLAGS_P(current_value) & JSO_SCHEMA_VALUE_FLAG_REF_ONLY)) {
 			return JSO_SCHEMA_VALIDATION_VALID;
 		}
 	}
