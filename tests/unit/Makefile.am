@@ -6,9 +6,10 @@ check_PROGRAMS = jso_array_test jso_builder_test jso_ht_test jso_object_test jso
     schema/jso_schema_keyword_object_test schema/jso_schema_keyword_regexp_test \
     schema/jso_schema_keyword_scalar_test schema/jso_schema_keyword_single_test \
     schema/jso_schema_keyword_test schema/jso_schema_keyword_types_test \
-    schema/jso_schema_keyword_union_test schema/jso_schema_value_allocator_test \
+    schema/jso_schema_keyword_union_test schema/jso_schema_uri_test \
+    schema/jso_schema_value_allocator_test \
     schema/jso_schema_value_freer_test schema/jso_schema_value_init_test \
-    schema/jso_schema_value_parser_test
+    schema/jso_schema_validation_stack_test schema/jso_schema_value_parser_test
 
 TESTS = jso_array_test jso_builder_test jso_ht_test jso_object_test jso_string_test \
     schema/jso_schema_array_test schema/jso_schema_data_test schema/jso_schema_error_test \
@@ -16,9 +17,10 @@ TESTS = jso_array_test jso_builder_test jso_ht_test jso_object_test jso_string_t
     schema/jso_schema_keyword_object_test schema/jso_schema_keyword_regexp_test \
     schema/jso_schema_keyword_scalar_test schema/jso_schema_keyword_single_test \
     schema/jso_schema_keyword_test schema/jso_schema_keyword_types_test \
-    schema/jso_schema_keyword_union_test schema/jso_schema_value_allocator_test \
+    schema/jso_schema_keyword_union_test schema/jso_schema_uri_test \
+    schema/jso_schema_value_allocator_test \
     schema/jso_schema_value_freer_test schema/jso_schema_value_init_test \
-    schema/jso_schema_value_parser_test
+    schema/jso_schema_validation_stack_test schema/jso_schema_value_parser_test
      
 
 jso_array_test_LDADD = -lcmocka ../../src/libjso.a
@@ -48,6 +50,7 @@ schema_jso_schema_keyword_test_LDADD = -lcmocka ../../src/libjso.a
 schema_jso_schema_keyword_types_test_LDADD = -lcmocka ../../src/libjso.a
 schema_jso_schema_keyword_union_test_LDFLAGS = -Wl,--wrap=jso_schema_data_get_value_fast,--wrap=jso_schema_data_type_error,--wrap=jso_schema_keyword_get_ex,--wrap=jso_schema_keyword_get_types
 schema_jso_schema_keyword_union_test_LDADD = -lcmocka ../../src/libjso.a
+schema_jso_schema_uri_test_LDADD = -lcmocka ../../src/libjso.a
 schema_jso_schema_value_allocator_test_LDADD = -lcmocka ../../src/libjso.a
 schema_jso_schema_value_freer_test_LDFLAGS =  -Wl,--wrap=jso_re_code_free,--wrap=jso_schema_keyword_free,--wrap=jso_schema_reference_free,--wrap=jso_schema_uri_clear
 schema_jso_schema_value_freer_test_LDADD = -lcmocka ../../src/libjso.a
@@ -55,3 +58,5 @@ schema_jso_schema_value_init_test_LDFLAGS = -Wl,--wrap=jso_schema_keyword_set,--
 schema_jso_schema_value_init_test_LDADD = -lcmocka ../../src/libjso.a
 schema_jso_schema_value_parser_test_LDFLAGS = -Wl,--wrap=jso_schema_array_alloc,--wrap=jso_schema_array_append,--wrap=jso_schema_array_free,--wrap=jso_schema_data_check_type,--wrap=jso_schema_data_get_value_fast,--wrap=jso_schema_keyword_set,--wrap=jso_schema_keyword_set_union_of_2_types,--wrap=jso_schema_keyword_validate_array_of_strings,--wrap=jso_schema_value_free,--wrap=jso_schema_value_init
 schema_jso_schema_value_parser_test_LDADD = -lcmocka ../../src/libjso.a
+schema_jso_schema_validation_stack_test_LDADD = -lcmocka ../../src/libjso.a
+schema_jso_schema_validation_stack_test_LDFLAGS = -Wl,--wrap=malloc,--wrap=realloc

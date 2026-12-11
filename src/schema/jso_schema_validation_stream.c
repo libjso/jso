@@ -43,6 +43,8 @@ JSO_API jso_rc jso_schema_validation_stream_init(
 	JSO_ASSERT_GE(stack_capacity, 1);
 	jso_schema_validation_stack *stack = JSO_STREAM_VALIDATION_STREAM_STACK_P(stream);
 
+	// Errors of the previous validation do not apply
+	jso_schema_reset_error(schema);
 	// Initialize validation stack
 	if (jso_schema_validation_stack_init(schema, stack, stack_capacity) == JSO_FAILURE) {
 		return JSO_FAILURE;
@@ -68,7 +70,11 @@ JSO_API jso_rc jso_schema_validation_stream_object_start(jso_schema_validation_s
 	jso_schema_validation_stack_layer_iterator_start(stack, &iterator);
 	while ((pos = jso_schema_validation_stack_layer_iterator_next(stack, &iterator))) {
 		jso_schema_value *value = pos->current_value;
-		if (jso_schema_value_is_type_of(value, JSO_SCHEMA_VALUE_TYPE_OBJECT)) {
+		if (jso_schema_value_is_ref_only(stack->root_schema, value)) {
+			if (jso_schema_validation_composition_check(stack, pos) == JSO_FAILURE) {
+				return JSO_FAILURE;
+			}
+		} else if (jso_schema_value_is_type_of(value, JSO_SCHEMA_VALUE_TYPE_OBJECT)) {
 			if (jso_schema_validation_composition_check(stack, pos) == JSO_FAILURE) {
 				return JSO_FAILURE;
 			}
@@ -148,7 +154,11 @@ JSO_API jso_rc jso_schema_validation_stream_array_start(jso_schema_validation_st
 	jso_schema_validation_stack_layer_iterator_start(stack, &iterator);
 	while ((pos = jso_schema_validation_stack_layer_iterator_next(stack, &iterator))) {
 		jso_schema_value *value = pos->current_value;
-		if (jso_schema_value_is_type_of(value, JSO_SCHEMA_VALUE_TYPE_ARRAY)) {
+		if (jso_schema_value_is_boolean(value)) {
+			continue;
+		}
+		if (jso_schema_value_is_type_of(value, JSO_SCHEMA_VALUE_TYPE_ARRAY)
+				|| jso_schema_value_is_ref_only(schema, value)) {
 			if (jso_schema_validation_composition_check(stack, pos) == JSO_FAILURE) {
 				return JSO_FAILURE;
 			}
@@ -157,10 +167,12 @@ JSO_API jso_rc jso_schema_validation_stream_array_start(jso_schema_validation_st
 					pos, JSO_SCHEMA_VALUE_TYPE_P(value), JSO_SCHEMA_VALUE_TYPE_ARRAY);
 		}
 	}
-	// Now the reverse iteration is done to propagate result
+	// Now the reverse iteration is done to propagate type failures. A valid result is not known
+	// until all items are validated.
 	jso_schema_validation_stack_layer_reverse_iterator_start(stack, &iterator);
 	while ((pos = jso_schema_validation_stack_layer_reverse_iterator_next(stack, &iterator))) {
-		if (jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
+		if (pos->validation_result != JSO_SCHEMA_VALIDATION_VALID
+				&& jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
 			return JSO_FAILURE;
 		}
 	}
@@ -209,8 +221,15 @@ JSO_API jso_rc jso_schema_validation_stream_array_append(jso_schema_validation_s
 		++pos->count;
 		// The array append is called only for valid array schema values, and it adds schema for the
 		// next item.
-		if (JSO_SCHEMA_VALUE_TYPE_P(pos->current_value) == JSO_SCHEMA_VALUE_TYPE_ARRAY
-				&& jso_schema_validation_array_append(stack, pos) != JSO_SCHEMA_VALIDATION_VALID) {
+		jso_schema_validation_result append_result
+				= JSO_SCHEMA_VALUE_TYPE_P(pos->current_value) == JSO_SCHEMA_VALUE_TYPE_ARRAY
+				? jso_schema_validation_array_append(stack, pos)
+				: JSO_SCHEMA_VALIDATION_VALID;
+		if (append_result == JSO_SCHEMA_VALIDATION_ERROR) {
+			pos->validation_result = JSO_SCHEMA_VALIDATION_ERROR;
+			return JSO_FAILURE;
+		}
+		if (append_result != JSO_SCHEMA_VALIDATION_VALID) {
 			if (jso_schema_validation_stream_should_terminate(schema, pos)) {
 				return JSO_FAILURE;
 			}
@@ -267,6 +286,14 @@ JSO_API jso_rc jso_schema_validation_stream_value(
 			}
 		}
 		if (jso_schema_validation_result_propagate(schema, pos) == JSO_FAILURE) {
+			return JSO_FAILURE;
+		}
+	}
+	// The root layer is done so report the error before its positions are cleared.
+	if (stack->last_separator == NULL) {
+		pos = jso_schema_validation_stack_root_position(stack);
+		if (pos->validation_result == JSO_SCHEMA_VALIDATION_INVALID
+				&& jso_schema_validation_position_report_error(schema, pos) == JSO_FAILURE) {
 			return JSO_FAILURE;
 		}
 	}

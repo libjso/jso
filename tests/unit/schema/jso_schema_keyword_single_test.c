@@ -33,8 +33,8 @@
 /* Wrapping. */
 
 /* Wrapper for jso_schema_keyword_get_any. */
-void __wrap_jso_schema_keyword_get_any(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_any(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -46,11 +46,13 @@ void __wrap_jso_schema_keyword_get_any(jso_schema *schema, jso_value *data, cons
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_null. */
-void __wrap_jso_schema_keyword_get_null(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_null(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -62,11 +64,13 @@ void __wrap_jso_schema_keyword_get_null(jso_schema *schema, jso_value *data, con
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_bool. */
-void __wrap_jso_schema_keyword_get_bool(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_bool(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -78,11 +82,13 @@ void __wrap_jso_schema_keyword_get_bool(jso_schema *schema, jso_value *data, con
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_int. */
-void __wrap_jso_schema_keyword_get_int(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_int(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -94,11 +100,13 @@ void __wrap_jso_schema_keyword_get_int(jso_schema *schema, jso_value *data, cons
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_uint. */
-void __wrap_jso_schema_keyword_get_uint(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_uint(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -110,11 +118,13 @@ void __wrap_jso_schema_keyword_get_uint(jso_schema *schema, jso_value *data, con
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_number. */
-void __wrap_jso_schema_keyword_get_number(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_number(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -126,10 +136,12 @@ void __wrap_jso_schema_keyword_get_number(jso_schema *schema, jso_value *data, c
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 /* Wrapper for jso_schema_keyword_get_string. */
-void __wrap_jso_schema_keyword_get_string(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_string(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -141,11 +153,13 @@ void __wrap_jso_schema_keyword_get_string(jso_schema *schema, jso_value *data, c
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_regexp. */
-void __wrap_jso_schema_keyword_get_regexp(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_regexp(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -157,11 +171,13 @@ void __wrap_jso_schema_keyword_get_regexp(jso_schema *schema, jso_value *data, c
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_array. */
-void __wrap_jso_schema_keyword_get_array(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_array(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -173,11 +189,13 @@ void __wrap_jso_schema_keyword_get_array(jso_schema *schema, jso_value *data, co
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_array_of_strings. */
-void __wrap_jso_schema_keyword_get_array_of_strings(jso_schema *schema, jso_value *data,
-		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_array_of_strings(jso_schema *schema,
+		jso_value *data, const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -189,11 +207,13 @@ void __wrap_jso_schema_keyword_get_array_of_strings(jso_schema *schema, jso_valu
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_array_of_schema_objects. */
-void __wrap_jso_schema_keyword_get_array_of_schema_objects(jso_schema *schema, jso_value *data,
-		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_array_of_schema_objects(jso_schema *schema,
+		jso_value *data, const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -205,11 +225,13 @@ void __wrap_jso_schema_keyword_get_array_of_schema_objects(jso_schema *schema, j
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_object. */
-void __wrap_jso_schema_keyword_get_object(jso_schema *schema, jso_value *data, const char *key,
-		jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_object(jso_schema *schema, jso_value *data,
+		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -221,10 +243,12 @@ void __wrap_jso_schema_keyword_get_object(jso_schema *schema, jso_value *data, c
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_schema_object. */
-void __wrap_jso_schema_keyword_get_schema_object(jso_schema *schema, jso_value *data,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_schema_object(jso_schema *schema, jso_value *data,
 		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
@@ -237,11 +261,13 @@ void __wrap_jso_schema_keyword_get_schema_object(jso_schema *schema, jso_value *
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_object_of_schema_objects. */
-void __wrap_jso_schema_keyword_get_object_of_schema_objects(jso_schema *schema, jso_value *data,
-		const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
+jso_schema_keyword *__wrap_jso_schema_keyword_get_object_of_schema_objects(jso_schema *schema,
+		jso_value *data, const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
 		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
 {
 	function_called();
@@ -253,12 +279,15 @@ void __wrap_jso_schema_keyword_get_object_of_schema_objects(jso_schema *schema, 
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_object_of_schema_objects_or_array_of_strings. */
-void __wrap_jso_schema_keyword_get_object_of_schema_objects_or_array_of_strings(jso_schema *schema,
-		jso_value *data, const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
-		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
+jso_schema_keyword *__wrap_jso_schema_keyword_get_object_of_schema_objects_or_array_of_strings(
+		jso_schema *schema, jso_value *data, const char *key, jso_bool error_on_invalid_type,
+		jso_uint32 keyword_flags, jso_schema_keyword *schema_keyword, jso_value *val,
+		jso_schema_value *parent)
 {
 	function_called();
 	check_expected_ptr(schema);
@@ -269,12 +298,15 @@ void __wrap_jso_schema_keyword_get_object_of_schema_objects_or_array_of_strings(
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Wrapper for jso_schema_keyword_get_regexp_object_of_schema_objects. */
-void __wrap_jso_schema_keyword_get_regexp_object_of_schema_objects(jso_schema *schema,
-		jso_value *data, const char *key, jso_bool error_on_invalid_type, jso_uint32 keyword_flags,
-		jso_schema_keyword *schema_keyword, jso_value *val, jso_schema_value *parent)
+jso_schema_keyword *__wrap_jso_schema_keyword_get_regexp_object_of_schema_objects(
+		jso_schema *schema, jso_value *data, const char *key, jso_bool error_on_invalid_type,
+		jso_uint32 keyword_flags, jso_schema_keyword *schema_keyword, jso_value *val,
+		jso_schema_value *parent)
 {
 	function_called();
 	check_expected_ptr(schema);
@@ -285,6 +317,8 @@ void __wrap_jso_schema_keyword_get_regexp_object_of_schema_objects(jso_schema *s
 	check_expected_ptr(schema_keyword);
 	check_expected_ptr(val);
 	check_expected_ptr(parent);
+
+	return NULL;
 }
 
 /* Tests for jso_schema_keyword_get. */

@@ -32,9 +32,6 @@ typedef void (*jso_schema_value_free_callback)(jso_schema_value *val);
 static void jso_schema_value_free_common(jso_schema_value *val)
 {
 	jso_schema_value_common *comval = JSO_SCHEMA_VALUE_DATA_COMMON_P(val);
-	if (comval->re != NULL) {
-		jso_re_code_free(comval->re);
-	}
 	jso_schema_keyword_free(&comval->id);
 	jso_schema_keyword_free(&comval->ref);
 	jso_schema_keyword_free(&comval->default_value);
@@ -142,7 +139,14 @@ static const jso_schema_value_free_callback schema_value_free_callbacks[] = {
 
 void jso_schema_value_clear(jso_schema_value *val)
 {
-	if (val == NULL || JSO_SCHEMA_VALUE_TYPE_P(val) == JSO_SCHEMA_VALUE_TYPE_OBJECT_BOOLEAN) {
+	if (val == NULL) {
+		return;
+	}
+	if (JSO_SCHEMA_VALUE_REGEXP_P(val) != NULL) {
+		jso_re_code_free(JSO_SCHEMA_VALUE_REGEXP_P(val));
+		JSO_SCHEMA_VALUE_REGEXP_P(val) = NULL;
+	}
+	if (JSO_SCHEMA_VALUE_TYPE_P(val) == JSO_SCHEMA_VALUE_TYPE_OBJECT_BOOLEAN) {
 		return;
 	}
 	jso_schema_reference_free(val->ref);
